@@ -1,5 +1,5 @@
-// Service Worker: Offline-Support für Englisch-LernApp (v40 - Smart SentenceDoctor Correction Proposals, Spelling/Denglisch Detector & Always Auto-Speak Mode)
-const CACHE_NAME = 'english-master-cache-v41';
+// Service Worker: Offline-Support für Englisch-LernApp (v42 - Conversation Loop Fixes, Composable SentenceDoctor & Contextual Phonetics)
+const CACHE_NAME = 'english-master-cache-v42';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

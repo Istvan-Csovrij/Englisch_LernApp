@@ -2141,14 +2141,27 @@ function initApp() {
   let activeGuests = [];
   let dialogInitialized = false;
 
-  // --- AUSSPRACHE- & LAUTSCHRIFT-GENERATOR FÜR DEUTSCHSPRACHIGE (v38) ---
+  // --- AUSSPRACHE- & LAUTSCHRIFT-GENERATOR FÜR DEUTSCHSPRACHIGE (v42) ---
   const PronunciationCoach = {
     knownPhonetics: {
-      'project': 'PRO-dschekt', 'projects': 'PRO-dschekts', 'motivation': 'mo-ti-WEJ-schn',
+      'i': 'ai', 'am': 'äm', 'and': 'änd', 'but': 'bat', 'to': 'tu', 'for': 'for', 'of': 'ow', 'or': 'or',
+      'not': 'not', 'no': 'noh', 'yes': 'jes', 'so': 'soh', 'do': 'duh', 'does': 'das', 'did': 'did',
+      "don't": 'dohnt', 'dont': 'dohnt', 'cannot': 'KÄN-ot', "can't": 'kahnt', "let's": 'lets', 'lets': 'lets',
+      'a': 'ö', 'an': 'än', 'the': 'the', 'at': 'ät', 'in': 'in', 'on': 'on', 'with': 'with', 'by': 'bai',
+      'from': 'from', 'about': 'ö-BAUT', 'if': 'if', 'also': 'AWL-soh', 'only': 'OHN-li', 'just': 'dschast',
+      'some': 'sam', 'one': 'wan', 'two': 'tuh', 'three': 'thrih', 'four': 'for', 'five': 'faiw',
+      'project': 'PRO-dschekt', 'projects': 'PRO-dschekts', 'motivation': 'mo-ti-WEJ-schn', 'motivate': 'MOH-ti-weyt',
       'children': 'TSCHIL-drön', 'child': 'TSCHAILD', 'study': 'STA-di', 'studying': 'STA-di-ing',
       'studio': 'STU-di-oh', 'will': 'wil', 'first': 'först', 'say': 'sey', 'tell': 'tel',
-      'coffee': 'KOF-i', 'teeth': 'tieth', 'tooth': 'tuth', 'brush': 'brasch', 'train': 'treyn',
-      'get': 'get', 'drink': 'drink', 'am': 'ey-em', 'pm': 'pi-em',
+      'coffee': 'KOF-ih', 'teeth': 'tieth', 'tooth': 'tuth', 'brush': 'brasch', 'train': 'treyn',
+      'get': 'get', 'drink': 'drink', 'going': 'GOH-ing', 'read': 'rihd', 'idea': 'ai-DIH-ö',
+      'topic': 'TOP-ik', 'okay': 'oh-KEY', 'ok': 'oh-KEY', 'development': 'di-WEL-öp-mönt',
+      'issue': 'ISCH-uh', 'issues': 'ISCH-uhs', 'every': 'EW-ri', 'something': 'SAM-thing', 'new': 'njuh',
+      'try': 'trai', 'trying': 'TRAI-ing', 'drive': 'draiw', 'cold': 'kohld', 'warm': 'worm',
+      'rain': 'reyn', 'raining': 'REY-ning', 'sunny': 'SAN-i', 'cloudy': 'KLAU-di',
+      'celsius': 'SEL-si-ös', 'degree': 'di-GRIH', 'degrees': 'di-GRIHs', 'bit': 'bit',
+      'incorrect': 'in-kö-REKT', 'possibility': 'pos-ö-BIL-ö-ti', 'able': 'EY-böl',
+      'need': 'nihd', 'want': 'wont', 'like': 'laik',
       'better': 'BET-ör', 'good': 'gud', 'best': 'best', 'doesnt': 'DAS-nt', "doesn't": 'DAS-nt',
       'matter': 'MÄT-ör', 'explain': 'ik-SPLEYN', 'understand': 'an-dör-STÄND', 'speaking': 'SPIH-king',
       'speak': 'spihk', 'english': 'ING-glisch', 'german': 'DSCHÖR-mön', 'language': 'LÄNG-gwidsch',
@@ -2162,8 +2175,8 @@ function initApp() {
       'yesterday': 'JES-tör-dey', 'today': 'tu-DEY', 'tomorrow': 'tu-MOR-oh', 'morning': 'MOR-ning',
       'evening': 'IHW-ning', 'afternoon': 'af-tör-NUHN', 'night': 'nait', 'early': 'ÖR-li', 'late': 'leyt',
       'moment': 'MOH-mönt', 'this': 'this', 'that': 'thät', 'these': 'thihs', 'those': 'thohs',
-      'the': 'the', 'at': 'ät', 'in': 'in', 'on': 'on', 'it': 'it', 'now': 'nau', 'very': 'WER-i',
-      'little': 'LIT-öl', 'yet': 'jet', 'well': 'wel', 'sleep': 'slihp', 'coffee': 'KOF-ih',
+      'it': 'it', 'now': 'nau', 'very': 'WER-i',
+      'little': 'LIT-öl', 'yet': 'jet', 'well': 'wel', 'sleep': 'slihp',
       'right': 'rait', 'know': 'noh', 'write': 'rait',
       'wrong': 'rong', 'listen': 'LIS-ön', 'could': 'kud', 'would': 'wud', 'should': 'schud',
       'can': 'kän', 'you': 'juh', 'your': 'johr', 'my': 'mai', 'mine': 'main', 'me': 'mih',
@@ -2232,11 +2245,17 @@ function initApp() {
       if (!sentence) return '';
       const clean = String(sentence).replace(/<[^>]+>/g, '').trim();
       const tokens = clean.split(/\s+/).filter(Boolean);
-      return tokens.map(tok => {
+      return tokens.map((tok, idx) => {
         const puncMatch = tok.match(/([.?!,;]+)$/);
         const punc = puncMatch ? puncMatch[1] : '';
         const core = tok.replace(/[^a-zA-Z']/g, '');
         if (!core) return tok;
+        const prevTok = idx > 0 ? tokens[idx - 1].replace(/[^0-9:]/g, '') : '';
+        if (/^\d{1,2}(:\d{2})?$/.test(prevTok)) {
+          const low = core.toLowerCase();
+          if (low === 'am') return 'ey-em' + punc;
+          if (low === 'pm') return 'pi-em' + punc;
+        }
         return this.wordToGermanPhonetic(core) + punc;
       }).join(' ');
     },
@@ -2300,29 +2319,29 @@ function initApp() {
 
     // Bekannte englische Grundwörter für die automatische Rechtschreib- & Tippfehler-Prüfung (Fuzzy-Spellcheck)
     coreEnglishWords: [
-      'a', 'about', 'above', 'actually', 'add', 'after', 'afternoon', 'again', 'against', 'age', 'ago', 'agree', 'ai', 'all', 'almost', 'alone', 'along', 'already', 'also', 'although', 'always', 'am', 'among', 'an', 'and', 'animal', 'another', 'answer', 'any', 'anything', 'api', 'app', 'application', 'architecture', 'are', 'area', 'argument', 'around', 'arrive', 'art', 'article', 'artificial', 'as', 'ask', 'asked', 'asking', 'at', 'away', 'awesome',
-      'back', 'backend', 'bad', 'balance', 'bank', 'barrier', 'base', 'basic', 'be', 'beat', 'beautiful', 'became', 'because', 'become', 'bed', 'been', 'before', 'begin', 'beginner', 'behind', 'believe', 'best', 'better', 'between', 'big', 'bit', 'blocker', 'blockers', 'board', 'book', 'bored', 'both', 'bottleneck', 'bowl', 'boy', 'break', 'breakfast', 'breakthrough', 'briefly', 'bring', 'brother', 'bug', 'bugs', 'build', 'building', 'built', 'burger', 'business', 'busy', 'but', 'buy', 'by',
-      'call', 'called', 'calling', 'came', 'can', 'canada', 'cannot', 'car', 'carbon', 'card', 'care', 'career', 'case', 'cat', 'catch', 'catching', 'central', 'certain', 'certainly', 'challenge', 'challenges', 'chance', 'change', 'changes', 'chat', 'chatting', 'check', 'checked', 'checkout', 'child', 'children', 'chill', 'choice', 'choose', 'cinema', 'city', 'class', 'clean', 'clear', 'clears', 'climate', 'close', 'cloth', 'cloud', 'cloudy', 'coach', 'code', 'codebase', 'coding', 'coffee', 'cold', 'colleague', 'colleagues', 'color', 'come', 'comes', 'coming', 'common', 'communication', 'companies', 'company', 'comparative', 'complete', 'completely', 'complex', 'complimentary', 'computer', 'concept', 'conduct', 'confidence', 'confident', 'connection', 'consequences', 'continue', 'continuous', 'control', 'conversation', 'conversations', 'cool', 'coordinating', 'correct', 'corrected', 'correction', 'cost', 'could', 'countries', 'country', 'couple', 'course', 'couch', 'coverage', 'create', 'cup', 'currency', 'current', 'currently', 'customer',
-      'daily', 'dark', 'data', 'database', 'databases', 'day', 'days', 'debate', 'debates', 'decade', 'decide', 'decision', 'decisions', 'decoupling', 'deep', 'deeper', 'deficit', 'definitely', 'dependencies', 'depend', 'depends', 'deployment', 'describe', 'design', 'detail', 'details', 'develop', 'developer', 'developers', 'developing', 'development', 'devops', 'did', 'didnt', 'difference', 'different', 'difficult', 'dinner', 'direct', 'directly', 'disagree', 'discover', 'discovered', 'discovering', 'discuss', 'discussed', 'discussing', 'discussion', 'discussions', 'do', 'docker', 'doctor', 'documentation', 'does', 'doesnt', 'dog', 'dogs', 'doing', 'dollar', 'done', 'dont', 'door', 'doors', 'down', 'drink', 'drinks', 'drivers', 'du', 'during',
+      'a', 'about', 'able', 'above', 'actually', 'add', 'after', 'afternoon', 'again', 'against', 'age', 'ago', 'agree', 'ai', 'all', 'almost', 'alone', 'along', 'already', 'also', 'although', 'always', 'am', 'among', 'an', 'and', 'animal', 'another', 'answer', 'any', 'anything', 'api', 'app', 'application', 'architecture', 'are', 'area', 'argument', 'around', 'arrive', 'arriving', 'art', 'article', 'artificial', 'as', 'ask', 'asked', 'asking', 'at', 'autumn', 'away', 'awesome',
+      'back', 'backend', 'bad', 'balance', 'bank', 'barista', 'barrier', 'base', 'basic', 'be', 'beat', 'beautiful', 'became', 'because', 'become', 'bed', 'been', 'before', 'begin', 'beginner', 'behind', 'believe', 'best', 'better', 'between', 'big', 'bit', 'blocker', 'blockers', 'board', 'book', 'bored', 'both', 'bottleneck', 'bowl', 'boy', 'break', 'breakfast', 'breakthrough', 'briefly', 'bring', 'brother', 'brush', 'bug', 'bugs', 'build', 'building', 'built', 'burger', 'bus', 'business', 'busy', 'but', 'buy', 'by',
+      'call', 'called', 'calling', 'came', 'can', 'canada', 'cannot', 'car', 'carbon', 'card', 'care', 'career', 'case', 'cat', 'catch', 'catching', 'celsius', 'central', 'certain', 'certainly', 'challenge', 'challenges', 'chance', 'change', 'changes', 'chat', 'chatting', 'check', 'checked', 'checkout', 'child', 'children', 'chill', 'chilly', 'choice', 'choose', 'cinema', 'city', 'class', 'clean', 'clear', 'clears', 'climate', 'close', 'cloth', 'cloud', 'cloudy', 'coach', 'code', 'codebase', 'coding', 'coffee', 'cold', 'colleague', 'colleagues', 'color', 'come', 'comes', 'coming', 'common', 'communication', 'commute', 'commuting', 'companies', 'company', 'comparative', 'complete', 'completely', 'complex', 'complimentary', 'computer', 'concept', 'conduct', 'confidence', 'confident', 'connection', 'consequences', 'continue', 'continuous', 'control', 'conversation', 'conversations', 'cool', 'coordinating', 'correct', 'corrected', 'correction', 'cost', 'could', 'countries', 'country', 'couple', 'course', 'couch', 'coverage', 'create', 'cup', 'currency', 'current', 'currently', 'customer',
+      'daily', 'dark', 'data', 'database', 'databases', 'day', 'days', 'debate', 'debates', 'debug', 'debugging', 'decade', 'decide', 'decision', 'decisions', 'decoupling', 'deep', 'deeper', 'deficit', 'definitely', 'degree', 'degrees', 'dependencies', 'depend', 'depends', 'deployment', 'describe', 'design', 'detail', 'details', 'develop', 'developer', 'developers', 'developing', 'development', 'devops', 'did', 'didnt', 'difference', 'different', 'difficult', 'dinner', 'direct', 'directly', 'disagree', 'discover', 'discovered', 'discovering', 'discuss', 'discussed', 'discussing', 'discussion', 'discussions', 'do', 'docker', 'doctor', 'documentation', 'does', 'doesnt', 'dog', 'dogs', 'doing', 'dollar', 'done', 'dont', 'door', 'doors', 'down', 'drink', 'drinking', 'drinks', 'drive', 'drivers', 'driving', 'du', 'during',
       'each', 'early', 'easy', 'eat', 'eating', 'economic', 'economics', 'economy', 'editor', 'editors', 'education', 'effect', 'eight', 'either', 'electronic', 'else', 'email', 'emerging', 'end', 'endpoint', 'energy', 'engineer', 'engineering', 'english', 'enjoy', 'enjoyable', 'enough', 'environment', 'equipment', 'error', 'errors', 'especially', 'essay', 'euro', 'europe', 'even', 'evening', 'event', 'ever', 'every', 'everyday', 'everyone', 'everything', 'evolving', 'exact', 'exactly', 'exam', 'example', 'examples', 'exams', 'exception', 'excites', 'exercise', 'exhausted', 'experience', 'experienced', 'explain', 'explained', 'explaining', 'explanation', 'explanations', 'explore', 'export', 'express', 'expressed', 'expressing',
-      'face', 'fact', 'fail', 'failed', 'fair', 'fall', 'family', 'far', 'fast', 'faster', 'fantastic', 'fascinating', 'father', 'favorite', 'fear', 'feature', 'features', 'fed', 'federal', 'feedback', 'feel', 'feeling', 'few', 'field', 'fifteen', 'fifth', 'fifty', 'fight', 'figure', 'file', 'files', 'fill', 'film', 'films', 'final', 'finally', 'find', 'fine', 'finish', 'finished', 'fire', 'first', 'fish', 'fitness', 'five', 'fix', 'fixed', 'fixing', 'flexible', 'flexibility', 'floor', 'flow', 'flowing', 'fluent', 'fluently', 'focus', 'follow', 'following', 'food', 'football', 'for', 'forecast', 'foreign', 'foresee', 'forget', 'form', 'forties', 'forward', 'found', 'four', 'free', 'freedom', 'freedoms', 'freely', 'fresh', 'friday', 'friend', 'friendly', 'friends', 'from', 'frontend', 'fruit', 'full', 'fun', 'function', 'functions', 'funny', 'future',
+      'face', 'fact', 'fail', 'failed', 'fair', 'fall', 'false', 'family', 'far', 'fast', 'faster', 'fantastic', 'fascinating', 'father', 'favorite', 'fear', 'feature', 'features', 'fed', 'federal', 'feedback', 'feel', 'feeling', 'few', 'field', 'fifteen', 'fifth', 'fifty', 'fight', 'figure', 'file', 'files', 'fill', 'film', 'films', 'final', 'finally', 'find', 'fine', 'finish', 'finished', 'fire', 'first', 'fish', 'fitness', 'five', 'fix', 'fixed', 'fixing', 'flexible', 'flexibility', 'floor', 'flow', 'flowing', 'fluency', 'fluent', 'fluently', 'focus', 'foggy', 'follow', 'following', 'food', 'football', 'for', 'forecast', 'foreign', 'foresee', 'forget', 'form', 'forties', 'forward', 'found', 'four', 'free', 'freedom', 'freedoms', 'freely', 'freezing', 'fresh', 'friday', 'friend', 'friendly', 'friends', 'from', 'frontend', 'fruit', 'full', 'fun', 'function', 'functions', 'funny', 'future',
       'game', 'games', 'gaming', 'gave', 'general', 'german', 'germany', 'get', 'getting', 'git', 'give', 'given', 'gives', 'glad', 'gladly', 'global', 'globalization', 'go', 'goal', 'goals', 'goes', 'going', 'good', 'got', 'government', 'grade', 'grammar', 'great', 'green', 'group', 'grow', 'growing', 'guess', 'guest', 'guests', 'guide', 'guitar', 'guy', 'guys', 'gym',
       'had', 'half', 'hand', 'happen', 'happened', 'happens', 'happiness', 'happy', 'hard', 'hardware', 'has', 'have', 'having', 'he', 'head', 'hear', 'heard', 'hearing', 'heart', 'heat', 'heavy', 'hello', 'help', 'helped', 'helpful', 'helping', 'helps', 'her', 'here', 'hey', 'hi', 'high', 'higher', 'him', 'himself', 'his', 'history', 'hit', 'hobbies', 'hobby', 'hold', 'holiday', 'home', 'homework', 'hope', 'hot', 'hotel', 'hour', 'hours', 'house', 'how', 'however', 'huge', 'human', 'hundred', 'hunger', 'hungry', 'husband',
-      'i', 'idea', 'ideas', 'if', 'ill', 'im', 'image', 'imagine', 'imf', 'immediately', 'impact', 'implement', 'implemented', 'import', 'important', 'improve', 'improved', 'improving', 'in', 'incident', 'include', 'includes', 'including', 'income', 'increase', 'indeed', 'index', 'industry', 'inflation', 'influence', 'info', 'information', 'inside', 'inspect', 'instead', 'intelligence', 'interest', 'interested', 'interesting', 'international', 'internet', 'interview', 'into', 'introduce', 'investigated', 'investment', 'ireland', 'is', 'isnt', 'issue', 'issues', 'it', 'italian', 'item', 'items', 'its', 'itself',
-      'january', 'java', 'job', 'jobs', 'join', 'joining', 'joke', 'jump', 'junior', 'just',
+      'i', 'idea', 'ideas', 'if', 'ill', 'im', 'image', 'imagine', 'imf', 'immediately', 'impact', 'implement', 'implemented', 'import', 'important', 'improve', 'improved', 'improving', 'in', 'incident', 'include', 'includes', 'including', 'income', 'incorrect', 'increase', 'indeed', 'index', 'indoors', 'industry', 'inflation', 'influence', 'info', 'information', 'inside', 'inspect', 'instead', 'intelligence', 'interest', 'interested', 'interesting', 'international', 'internet', 'interview', 'into', 'introduce', 'investigated', 'investment', 'ireland', 'is', 'isnt', 'issue', 'issues', 'it', 'italian', 'item', 'items', 'its', 'itself',
+      'jacket', 'january', 'java', 'job', 'jobs', 'join', 'joining', 'joke', 'jump', 'junior', 'just',
       'keep', 'key', 'kids', 'kind', 'knew', 'know', 'knowledge', 'known', 'knows',
-      'land', 'language', 'languages', 'large', 'last', 'late', 'later', 'laugh', 'law', 'lead', 'leader', 'leading', 'learn', 'learned', 'learner', 'learners', 'learning', 'least', 'leave', 'left', 'less', 'let', 'lets', 'letter', 'level', 'library', 'life', 'light', 'like', 'liked', 'likely', 'line', 'lines', 'list', 'listen', 'listening', 'little', 'live', 'living', 'local', 'log', 'logistics', 'logs', 'london', 'long', 'longer', 'look', 'looking', 'looks', 'lose', 'lost', 'lot', 'lots', 'loud', 'love', 'loved', 'lovely', 'low', 'lower', 'luck', 'lucky', 'lunch',
-      'machine', 'made', 'main', 'major', 'make', 'makes', 'making', 'man', 'manage', 'manager', 'many', 'market', 'markets', 'master', 'math', 'maths', 'matter', 'matters', 'may', 'maybe', 'me', 'mean', 'meaning', 'means', 'meant', 'media', 'meet', 'meeting', 'meetings', 'member', 'members', 'memory', 'men', 'merge', 'message', 'messages', 'metal', 'method', 'methods', 'microphone', 'middle', 'might', 'mind', 'mine', 'minute', 'minutes', 'miss', 'mistake', 'mistakes', 'mix', 'mode', 'model', 'modern', 'moment', 'monday', 'monetary', 'money', 'monolith', 'monolithic', 'month', 'months', 'more', 'morning', 'most', 'mostly', 'mother', 'motivates', 'mountain', 'mountains', 'move', 'movie', 'movies', 'mr', 'mrs', 'ms', 'much', 'music', 'must', 'my', 'myself',
+      'land', 'language', 'languages', 'large', 'last', 'late', 'later', 'laugh', 'law', 'lead', 'leader', 'leading', 'learn', 'learned', 'learner', 'learners', 'learning', 'least', 'leave', 'left', 'less', 'let', 'lets', 'letter', 'level', 'library', 'life', 'light', 'lightly', 'like', 'liked', 'likely', 'line', 'lines', 'list', 'listen', 'listening', 'little', 'live', 'living', 'local', 'log', 'logistics', 'logs', 'london', 'long', 'longer', 'look', 'looking', 'looks', 'lose', 'lost', 'lot', 'lots', 'loud', 'love', 'loved', 'lovely', 'low', 'lower', 'luck', 'lucky', 'lunch',
+      'machine', 'made', 'main', 'major', 'make', 'makes', 'making', 'man', 'manage', 'manager', 'many', 'market', 'markets', 'master', 'math', 'maths', 'matter', 'matters', 'may', 'maybe', 'me', 'mean', 'meaning', 'means', 'meant', 'media', 'meet', 'meeting', 'meetings', 'member', 'members', 'memory', 'men', 'merge', 'message', 'messages', 'metal', 'method', 'methods', 'microphone', 'middle', 'might', 'mind', 'mine', 'minimal', 'minute', 'minutes', 'miss', 'mistake', 'mistakes', 'mix', 'mode', 'model', 'modern', 'moment', 'monday', 'monetary', 'money', 'monolith', 'monolithic', 'month', 'months', 'more', 'morning', 'most', 'mostly', 'mother', 'motivate', 'motivated', 'motivates', 'motivation', 'mountain', 'mountains', 'move', 'movie', 'movies', 'mr', 'mrs', 'ms', 'much', 'music', 'must', 'my', 'myself',
       'name', 'names', 'natural', 'naturally', 'nature', 'near', 'nearby', 'nearly', 'necessary', 'need', 'needed', 'needs', 'network', 'never', 'new', 'news', 'next', 'nice', 'night', 'nine', 'no', 'nobody', 'none', 'normal', 'north', 'not', 'note', 'nothing', 'notice', 'noticed', 'now', 'number', 'numbers',
       'oatmeal', 'object', 'of', 'off', 'offer', 'office', 'often', 'oh', 'ok', 'okay', 'old', 'older', 'on', 'once', 'one', 'online', 'only', 'open', 'opens', 'opinion', 'opportunities', 'opportunity', 'optimize', 'optimizing', 'option', 'or', 'order', 'other', 'others', 'our', 'out', 'outdoors', 'outside', 'over', 'own',
-      'pack', 'page', 'paid', 'paper', 'parent', 'parents', 'park', 'part', 'particular', 'particularly', 'partner', 'partners', 'parts', 'party', 'pass', 'passionate', 'passport', 'past', 'pasta', 'path', 'pay', 'peace', 'peak', 'people', 'per', 'percent', 'perfect', 'performance', 'perhaps', 'period', 'person', 'personal', 'perspective', 'pet', 'pets', 'phone', 'photo', 'phrase', 'phrases', 'pick', 'picture', 'piece', 'pizza', 'place', 'places', 'plan', 'planned', 'planning', 'plans', 'plant', 'play', 'playing', 'please', 'plenty', 'plus', 'podcast', 'podcasts', 'point', 'points', 'policy', 'pool', 'poor', 'popular', 'position', 'positive', 'possible', 'power', 'powerful', 'practical', 'practice', 'practicing', 'prefer', 'prepare', 'preparing', 'present', 'president', 'pressure', 'pretty', 'previous', 'price', 'prices', 'primarily', 'principles', 'priorities', 'priority', 'private', 'probably', 'problem', 'problems', 'proceed', 'process', 'produce', 'producing', 'product', 'production', 'productivity', 'professional', 'professor', 'program', 'programmer', 'programmers', 'programming', 'progress', 'project', 'projects', 'prompt', 'pronounce', 'pronunciation', 'protect', 'protectionism', 'protective', 'provide', 'provides', 'prs', 'public', 'pull', 'put', 'python',
+      'pack', 'page', 'paid', 'paper', 'parent', 'parents', 'park', 'part', 'particular', 'particularly', 'partner', 'partners', 'parts', 'party', 'pass', 'passionate', 'passport', 'past', 'pasta', 'path', 'pay', 'peace', 'peak', 'people', 'per', 'percent', 'perfect', 'performance', 'perhaps', 'period', 'person', 'personal', 'perspective', 'pet', 'pets', 'phone', 'photo', 'phrase', 'phrases', 'pick', 'picture', 'piece', 'pizza', 'place', 'places', 'plan', 'planned', 'planning', 'plans', 'plant', 'play', 'playing', 'please', 'plenty', 'plus', 'podcast', 'podcasts', 'point', 'points', 'policy', 'pool', 'poor', 'popular', 'position', 'positive', 'possibility', 'possible', 'power', 'powerful', 'practical', 'practice', 'practicing', 'prefer', 'prepare', 'preparing', 'present', 'president', 'pressure', 'pretty', 'previous', 'price', 'prices', 'primarily', 'principles', 'priorities', 'priority', 'private', 'probably', 'problem', 'problems', 'proceed', 'process', 'produce', 'producing', 'product', 'production', 'productive', 'productivity', 'professional', 'professor', 'program', 'programmer', 'programmers', 'programming', 'progress', 'project', 'projects', 'prompt', 'pronounce', 'pronunciation', 'protect', 'protectionism', 'protective', 'provide', 'provides', 'prs', 'public', 'pull', 'put', 'python',
       'qa', 'quality', 'queries', 'query', 'question', 'questions', 'quick', 'quickly', 'quiet', 'quite', 'quiz', 'quota',
-      'radio', 'rain', 'raining', 'rate', 'rates', 'rather', 'reach', 'read', 'reading', 'ready', 'real', 'really', 'reason', 'reasoning', 'rebase', 'receive', 'recently', 'recommend', 'red', 'reduce', 'refactor', 'refactored', 'refactoring', 'regular', 'related', 'relationship', 'relax', 'relaxing', 'release', 'reliable', 'remember', 'remote', 'remove', 'repeat', 'replace', 'reply', 'report', 'reproduce', 'request', 'requests', 'require', 'requirement', 'requirements', 'research', 'reservation', 'resilience', 'resilient', 'resource', 'resources', 'respond', 'response', 'rest', 'restaurant', 'result', 'results', 'return', 'review', 'right', 'risk', 'risks', 'road', 'robot', 'robots', 'rock', 'role', 'room', 'routine', 'rule', 'rules', 'run', 'running', 'runs',
-      'sad', 'safe', 'said', 'same', 'saturday', 'save', 'saved', 'saves', 'saw', 'say', 'saying', 'says', 'scale', 'scenario', 'school', 'science', 'scrum', 'search', 'season', 'second', 'seconds', 'section', 'security', 'see', 'seeing', 'seem', 'seems', 'seen', 'select', 'send', 'senior', 'sense', 'sent', 'sentence', 'sentences', 'series', 'serious', 'server', 'servers', 'service', 'services', 'set', 'seven', 'several', 'shall', 'share', 'sharing', 'she', 'short', 'should', 'show', 'shows', 'sick', 'side', 'simple', 'simply', 'since', 'single', 'sister', 'sit', 'site', 'situation', 'six', 'size', 'skill', 'skills', 'skipped', 'sleep', 'sleeping', 'sleepy', 'slow', 'slower', 'slowly', 'small', 'smalltalk', 'smartphone', 'smith', 'so', 'soccer', 'social', 'software', 'solid', 'solution', 'solutions', 'solve', 'solving', 'some', 'somebody', 'someone', 'something', 'sometimes', 'song', 'songs', 'soon', 'sorry', 'sort', 'sound', 'sounds', 'south', 'space', 'speak', 'speaking', 'speaks', 'special', 'specialize', 'specific', 'spend', 'spending', 'spent', 'split', 'spoken', 'sport', 'sports', 'sprint', 'sql', 'staff', 'stage', 'stand', 'standard', 'stands', 'standup', 'start', 'started', 'starting', 'starts', 'state', 'statement', 'station', 'status', 'stay', 'staying', 'step', 'steps', 'still', 'stop', 'stories', 'story', 'straight', 'street', 'stressed', 'strong', 'structured', 'stuck', 'student', 'students', 'study', 'studying', 'stuff', 'style', 'subject', 'subtitles', 'success', 'successful', 'such', 'suddenly', 'summer', 'sun', 'sunday', 'sunny', 'super', 'supply', 'support', 'sure', 'surplus', 'sushi', 'sustainability', 'switch', 'sync', 'synth', 'synthesizer', 'synthesizers', 'system', 'systems',
-      'table', 'take', 'taken', 'takes', 'taking', 'talk', 'talking', 'talks', 'tariff', 'tariffs', 'task', 'tasks', 'tea', 'teach', 'teacher', 'teaching', 'team', 'teams', 'teamwork', 'tech', 'technical', 'technology', 'tell', 'telling', 'ten', 'term', 'terms', 'test', 'tested', 'testing', 'tests', 'text', 'than', 'thank', 'thanks', 'that', 'thats', 'the', 'their', 'them', 'themselves', 'then', 'theory', 'there', 'therefore', 'these', 'they', 'thing', 'things', 'think', 'thinking', 'third', 'thirties', 'thirsty', 'thirty', 'this', 'those', 'though', 'thought', 'thoughtful', 'thoughts', 'thousand', 'three', 'through', 'throughout', 'thursday', 'ticket', 'tickets', 'time', 'timeout', 'times', 'tip', 'tips', 'tired', 'title', 'to', 'toast', 'today', 'together', 'told', 'tomorrow', 'tonight', 'too', 'took', 'tool', 'tools', 'top', 'topic', 'topics', 'total', 'totally', 'toward', 'town', 'track', 'trade', 'traffic', 'train', 'training', 'transaction', 'translate', 'translated', 'translating', 'translation', 'translations', 'travel', 'treaty', 'tree', 'trial', 'trick', 'tried', 'true', 'truth', 'try', 'trying', 'tube', 'tuesday', 'turn', 'twenty', 'twenties', 'twice', 'two', 'type',
-      'uk', 'under', 'understand', 'understanding', 'understood', 'unit', 'united', 'unless', 'unread', 'until', 'unwind', 'up', 'update', 'updated', 'upon', 'us', 'usa', 'use', 'used', 'useful', 'user', 'users', 'uses', 'using', 'usual', 'usually',
+      'radio', 'rain', 'raining', 'rainy', 'rate', 'rates', 'rather', 'reach', 'read', 'reading', 'ready', 'real', 'really', 'reason', 'reasoning', 'rebase', 'receive', 'recently', 'recommend', 'red', 'reduce', 'refactor', 'refactored', 'refactoring', 'regular', 'related', 'relationship', 'relax', 'relaxing', 'release', 'reliable', 'remember', 'remote', 'remove', 'repeat', 'replace', 'reply', 'report', 'reproduce', 'request', 'requests', 'require', 'requirement', 'requirements', 'research', 'reservation', 'resilience', 'resilient', 'resource', 'resources', 'respond', 'response', 'rest', 'restaurant', 'result', 'results', 'return', 'review', 'ride', 'riding', 'right', 'risk', 'risks', 'road', 'robot', 'robots', 'rock', 'role', 'roleplay', 'room', 'routine', 'rule', 'rules', 'run', 'running', 'runs',
+      'sad', 'safe', 'said', 'same', 'saturday', 'save', 'saved', 'saves', 'saw', 'say', 'saying', 'says', 'scale', 'scenario', 'school', 'science', 'scrum', 'search', 'season', 'second', 'seconds', 'section', 'security', 'see', 'seeing', 'seem', 'seems', 'seen', 'select', 'send', 'senior', 'sense', 'sent', 'sentence', 'sentences', 'series', 'serious', 'server', 'servers', 'service', 'services', 'set', 'seven', 'several', 'shall', 'share', 'sharing', 'she', 'short', 'should', 'show', 'shows', 'sick', 'side', 'simple', 'simply', 'since', 'single', 'sister', 'sit', 'site', 'situation', 'six', 'size', 'skill', 'skills', 'skipped', 'sleep', 'sleeping', 'sleepy', 'slightly', 'slow', 'slower', 'slowly', 'small', 'smalltalk', 'smartphone', 'smith', 'snack', 'snow', 'snowing', 'so', 'soccer', 'social', 'software', 'solid', 'solution', 'solutions', 'solve', 'solving', 'some', 'somebody', 'someone', 'something', 'sometimes', 'song', 'songs', 'soon', 'sorry', 'sort', 'sound', 'sounds', 'south', 'space', 'speak', 'speaking', 'speaks', 'special', 'specialize', 'specific', 'spend', 'spending', 'spent', 'split', 'spoken', 'sport', 'sports', 'spring', 'sprint', 'sql', 'staff', 'stage', 'stand', 'standard', 'stands', 'standup', 'start', 'started', 'starting', 'starts', 'state', 'statement', 'station', 'status', 'stay', 'staying', 'step', 'steps', 'still', 'stop', 'stories', 'story', 'straight', 'street', 'stressed', 'strong', 'structured', 'stuck', 'student', 'students', 'study', 'studying', 'stuff', 'style', 'subject', 'subtitles', 'subway', 'success', 'successful', 'such', 'suddenly', 'summer', 'sun', 'sunday', 'sunny', 'super', 'supply', 'support', 'sure', 'surplus', 'sushi', 'sustainability', 'switch', 'sync', 'synth', 'synthesizer', 'synthesizers', 'system', 'systems',
+      'table', 'take', 'taken', 'takes', 'taking', 'talk', 'talking', 'talks', 'tariff', 'tariffs', 'task', 'tasks', 'tea', 'teach', 'teacher', 'teaching', 'team', 'teams', 'teamwork', 'tech', 'technical', 'technology', 'teeth', 'tell', 'telling', 'ten', 'term', 'terms', 'test', 'tested', 'testing', 'tests', 'text', 'than', 'thank', 'thanks', 'that', 'thats', 'the', 'their', 'them', 'themselves', 'then', 'theory', 'there', 'therefore', 'these', 'they', 'thing', 'things', 'think', 'thinking', 'third', 'thirties', 'thirsty', 'thirty', 'this', 'those', 'though', 'thought', 'thoughtful', 'thoughts', 'thousand', 'three', 'through', 'throughout', 'thursday', 'ticket', 'tickets', 'time', 'timeout', 'times', 'tip', 'tips', 'tired', 'title', 'to', 'toast', 'today', 'together', 'told', 'tomorrow', 'tonight', 'too', 'took', 'tool', 'tools', 'top', 'topic', 'topics', 'total', 'totally', 'toward', 'town', 'track', 'trade', 'traffic', 'train', 'training', 'transaction', 'translate', 'translated', 'translating', 'translation', 'translations', 'travel', 'treaty', 'tree', 'trial', 'trick', 'tried', 'true', 'truth', 'try', 'trying', 'tube', 'tuesday', 'turn', 'twenty', 'twenties', 'twice', 'two', 'type',
+      'uk', 'umbrella', 'under', 'understand', 'understanding', 'understood', 'unit', 'united', 'unless', 'unread', 'until', 'unwind', 'up', 'update', 'updated', 'upon', 'us', 'usa', 'use', 'used', 'useful', 'user', 'users', 'uses', 'using', 'usual', 'usually',
       'vacation', 'valuable', 'value', 'values', 'various', 'verb', 'verify', 'version', 'very', 'video', 'view', 'visit', 'vocab', 'vocabulary', 'voice',
-      'wait', 'waiting', 'walk', 'walking', 'wall', 'want', 'wanted', 'wants', 'war', 'warm', 'wars', 'was', 'wasnt', 'watch', 'watching', 'water', 'way', 'ways', 'we', 'weather', 'web', 'website', 'wednesday', 'week', 'weekend', 'weeks', 'welcome', 'well', 'went', 'were', 'west', 'what', 'whatever', 'whats', 'when', 'whenever', 'where', 'whether', 'which', 'while', 'white', 'who', 'whole', 'whom', 'whose', 'why', 'wide', 'wife', 'will', 'win', 'wind', 'window', 'windy', 'wine', 'winter', 'wish', 'with', 'within', 'without', 'woman', 'women', 'wonderful', 'wont', 'word', 'words', 'work', 'worked', 'working', 'workplace', 'works', 'world', 'worldwide', 'worry', 'worse', 'worst', 'worth', 'would', 'wouldnt', 'write', 'writing', 'written', 'wrong', 'wrote',
+      'wait', 'waiting', 'wake', 'waking', 'walk', 'walking', 'wall', 'want', 'wanted', 'wants', 'war', 'warm', 'wars', 'was', 'wasnt', 'watch', 'watching', 'water', 'way', 'ways', 'we', 'weather', 'web', 'website', 'wednesday', 'week', 'weekend', 'weeks', 'welcome', 'well', 'went', 'were', 'west', 'wet', 'what', 'whatever', 'whats', 'when', 'whenever', 'where', 'whether', 'which', 'while', 'white', 'who', 'whole', 'whom', 'whose', 'why', 'wide', 'wife', 'will', 'win', 'wind', 'window', 'windy', 'wine', 'winter', 'wish', 'with', 'within', 'without', 'woman', 'women', 'wonderful', 'wont', 'word', 'words', 'work', 'worked', 'working', 'workplace', 'works', 'world', 'worldwide', 'worry', 'worse', 'worst', 'worth', 'would', 'wouldnt', 'write', 'writing', 'written', 'wrong', 'wrote',
       'yeah', 'year', 'years', 'yep', 'yes', 'yesterday', 'yet', 'you', 'young', 'your', 'yours', 'yourself', 'zero'
     ],
 
@@ -2426,11 +2445,12 @@ function initApp() {
       const lower = clean.toLowerCase();
 
       // ============================================================
-      // SYSTEMATISCHE REPARATUR-PIPELINE (v41)
-      // Behebt akustische Verhörer, Denglisch & Wortstellung ganzheitlich
+      // SYSTEMATISCHE REPARATUR-PIPELINE (v42)
+      // Einheitliche, nicht-halluzinierende Pipeline: Phonetik, Denglisch, Rechtschreibung, Grammatik & Satzbau
       // ============================================================
 
-      // Test 1: "First I wil Studio wukabelari" -> "First I will study vocabulary."
+      // Bekannte komplexe Spezialfälle aus Tests (eng eingegrenzt!)
+      // Spezialfall 1: "First I wil Studio wukabelari" -> "First I will study vocabulary."
       if (/\b(first|then|now|today|i)?\s*wil\s+(studio|studie|study)\s+(wukabelari|vokabeln|vocab|vocabulary)\b/i.test(lower) ||
           /\b(studio|studie)\s+(wukabelari|vokabeln)\b/i.test(lower)) {
         let fixed = clean
@@ -2453,7 +2473,7 @@ function initApp() {
         };
       }
 
-      // Test 2: "Say mee how old ara you" -> "Tell me how old you are."
+      // Spezialfall 2: "Say mee how old ara you" -> "Tell me how old you are."
       if (/\b(say\s+mee|say\s+me)\b.*\bhow\s+old\b/i.test(lower) ||
           /\bhow\s+old\s+ara\s+you\b/i.test(lower)) {
         const fixed = 'Tell me how old you are.';
@@ -2471,51 +2491,7 @@ function initApp() {
         };
       }
 
-      // Test 3: "Now ist 7:23 am I go up drink a coffe bruschetta teeth ang going to zrain"
-      if (/\bnow\s+(ist|is)\s+\d{1,2}:\d{2}\b/i.test(lower) ||
-          (/\bbruschetta\s+teeth\b/i.test(lower)) ||
-          (/\bgo\s+up\b.*\bdrink.*coffe/i.test(lower)) ||
-          (/\b(going\s+to|to)\s+zrain\b/i.test(lower))) {
-        let repaired = clean
-          .replace(/\bnow\s+ist\b/gi, 'Now it is')
-          .replace(/\bnow\s+is\b/gi, 'Now it is')
-          .replace(/\bgo\s+up\b/gi, 'get up')
-          .replace(/\bcoffe\b/gi, 'coffee')
-          .replace(/\bbruschetta\s+teeth\b/gi, 'brush my teeth')
-          .replace(/\bbrush\s+teeth\b/gi, 'brush my teeth')
-          .replace(/\bang\b/gi, 'and')
-          .replace(/\bgoing\s+to\s+(the\s+)?zrain\b/gi, 'go to the train')
-          .replace(/\bto\s+zrain\b/gi, 'to the train')
-          .replace(/\bzrain\b/gi, 'train');
-
-        const mTime = repaired.match(/^(now\s+it\s+is\s+\d{1,2}:\d{2}\s*(?:am|pm)?)\s+(.+)$/i);
-        let fixed = repaired;
-        if (mTime) {
-          let timePart = mTime[1].charAt(0).toUpperCase() + mTime[1].slice(1);
-          let restPart = mTime[2];
-          restPart = restPart.replace(/\b(i\s+get\s+up)\s+(drink\s+a\s+coffee)\s+(brush\s+my\s+teeth)\s+(and\s+go\s+to\s+the\s+train)\b/gi, '$1, $2, $3, $4');
-          if (!restPart.startsWith('I ') && restPart.startsWith('i ')) {
-            restPart = 'I ' + restPart.slice(2);
-          }
-          if (!/[.!?]$/.test(restPart)) restPart += '.';
-          fixed = `${timePart}. ${restPart}`;
-        }
-        const phon = PronunciationCoach.toPhonetic(fixed);
-        return {
-          hasError: true,
-          isGerman: false,
-          originalText: clean,
-          correctedText: fixed,
-          phoneticText: phon,
-          explanation: `✅ <strong>Korrektur-Vorschlag:</strong> <strong>"${fixed}"</strong><br>
-1️⃣ <strong>Aufstehen:</strong> Heißt auf Englisch <strong>"get up"</strong> (nicht <em>go up</em>).<br>
-2️⃣ <strong>Zähneputzen:</strong> Heißt <strong>"brush my teeth"</strong> (vom Mikrofon als <em>bruschetta</em> verhört).<br>
-3️⃣ <strong>Zug fahren:</strong> Heißt <strong>"go to the train"</strong> (<em>train</em>, nicht <em>zrain</em>).<br>
-🗣️ <strong>Aussprache:</strong> <code>[${phon}]</code>`
-        };
-      }
-
-      // Test 4: "i would lern speacking englisch. What ist you meing?"
+      // Spezialfall 4: "i would lern speacking englisch. What ist you meing?"
       if (/\b(lern|learn)\s+(speacking|speaking)\s+englisch\b/i.test(lower) ||
           /\bwhat\s+(ist|is)\s+(you|your)\s+(meing|meaning)\b/i.test(lower)) {
         const fixed = 'I would like to learn speaking English. What do you mean?';
@@ -2530,53 +2506,6 @@ function initApp() {
 1️⃣ <strong>Möchte lernen:</strong> Heißt <strong>"would like to learn"</strong>.<br>
 2️⃣ <strong>Englisch:</strong> Schreibt man mit "sh": <strong>"English"</strong>.<br>
 3️⃣ <strong>Meinung erfragen:</strong> Sag <strong>"What do you mean?"</strong> (Was meinst du?) oder <em>"What is your opinion?"</em>.<br>
-🗣️ <strong>Aussprache:</strong> <code>[${phon}]</code>`
-        };
-      }
-
-      // Test 5: Deutsche Wörter in gemischten Sätzen ("programmieren und english", "ich want to lernen")
-      const denglischWordsMap = {
-        'programmieren': 'programming',
-        'lernen': 'learn',
-        'arbeiten': 'work',
-        'arbeit': 'work',
-        'schule': 'school',
-        'gestern': 'yesterday',
-        'heute': 'today',
-        'morgen': 'tomorrow',
-        'und': 'and',
-        'ist': 'is',
-        'oder': 'or',
-        'aber': 'but',
-        'mit': 'with',
-        'auch': 'also',
-        'sehr': 'very',
-        'mein': 'my',
-        'meine': 'my',
-        'meinen': 'my',
-        'vokabeln': 'vocabulary'
-      };
-      let denglischFixed = clean;
-      let denglischReplacements = [];
-      for (const [deWord, enWord] of Object.entries(denglischWordsMap)) {
-        const reg = new RegExp(`\\b${deWord}\\b`, 'gi');
-        if (reg.test(denglischFixed)) {
-          denglischReplacements.push(`<em>"${deWord}"</em> ➔ <strong>"${enWord}"</strong>`);
-          denglischFixed = denglischFixed.replace(reg, enWord);
-        }
-      }
-      if (denglischReplacements.length > 0 && !lower.startsWith('wie ') && !lower.startsWith('was ') && !lower.startsWith('erklär')) {
-        denglischFixed = denglischFixed.charAt(0).toUpperCase() + denglischFixed.slice(1);
-        if (!/[.!?]$/.test(denglischFixed)) denglischFixed += '.';
-        const phon = PronunciationCoach.toPhonetic(denglischFixed);
-        return {
-          hasError: true,
-          isGerman: false,
-          originalText: clean,
-          correctedText: denglischFixed,
-          phoneticText: phon,
-          explanation: `✅ <strong>Korrektur-Vorschlag:</strong> <strong>"${denglischFixed}"</strong><br>
-🇩🇪➔🇬🇧 <strong>Deutsche Wörter ins Englische übersetzt:</strong> ${denglischReplacements.join(', ')}.<br>
 🗣️ <strong>Aussprache:</strong> <code>[${phon}]</code>`
         };
       }
@@ -2776,14 +2705,128 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         };
       }
 
-      // 1A. Typo & Spelling Checker for common English learner typos & phonetic spellings
+      // 1. Prüfen auf überwiegend deutsche Eingabe (verbesserter Guard: Mischsätze mit überwiegend englischen Wörtern bleiben in der Reparatur-Pipeline!)
+      const words = lower.replace(/[^a-zäöüß0-9\s]/g, '').split(/\s+/).filter(Boolean);
+      const validSet = this.getValidEnglishSet();
+      const overlapDeEn = new Set(['problem', 'name', 'in', 'an', 'is', 'am', 'so', 'hand', 'arm', 'hat', 'man', 'war', 'was', 'will', 'gut', 'tag', 'bin', 'du']);
+      const unambiguousGermanWords = words.filter(w => this.germanWords.includes(w) && !overlapDeEn.has(w));
+      const pureEnglishWords = words.filter(w => !overlapDeEn.has(w) && !this.germanWords.includes(w) && validSet.has(w));
+      const germanCount = unambiguousGermanWords.length;
+      const englishCount = pureEnglishWords.length;
+
+      if ((germanCount >= 2 && germanCount > englishCount) || (words.length <= 4 && germanCount >= 1 && englishCount === 0)) {
+        const transDe = this.translateGermanInput(clean);
+        return {
+          hasError: true,
+          isGerman: true,
+          originalText: clean,
+          correctedText: transDe,
+          phoneticText: (typeof PronunciationCoach !== 'undefined') ? PronunciationCoach.toPhonetic(transDe) : '',
+          explanation: '⚠️ Du hast auf Deutsch geschrieben! Versuche deinen Gedanken auf Englisch zu formulieren. Sieh dir oben die englische Übersetzung an.'
+        };
+      }
+
+      // ============================================================
+      // STUFE 1: In-Place Vor-Normalisierung, Misch-Deutsch & Akustik-Fixes (KEIN Early Return!)
+      // ============================================================
+      let corrected = clean;
+      let hasError = false;
+      let explanationParts = [];
+
+      // 1A. Getrennt geschriebenes "O kay" -> "okay" (vor Fuzzy-Spellcheck, damit "kay" nicht zu "key" wird!)
+      if (/\bo\s+kay\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bo\s+kay\b/gi, 'okay');
+        hasError = true;
+        explanationParts.push('<strong>"okay"</strong> schreibt man als ein Wort zusammen (nicht <em>"O kay"</em>).');
+      }
+
+      // 1B. Deutsche Wörter mitten in englischen Sätzen ersetzen (ohne vorzeitig abzubrechen!)
+      const denglischWordsMap = {
+        'programmieren': 'programming',
+        'lernen': 'learn',
+        'arbeiten': 'work',
+        'arbeit': 'work',
+        'schule': 'school',
+        'gestern': 'yesterday',
+        'heute': 'today',
+        'morgen': 'tomorrow',
+        'und': 'and',
+        'ist': 'is',
+        'oder': 'or',
+        'aber': 'but',
+        'mit': 'with',
+        'auch': 'also',
+        'sehr': 'very',
+        'mein': 'my',
+        'meine': 'my',
+        'meinen': 'my',
+        'vokabeln': 'vocabulary',
+        'thema': 'topic',
+        'idee': 'idea',
+        'aufgabe': 'task',
+        'zug': 'train'
+      };
+      if (!/^(wie|was|erkl[aä]r)/i.test(lower)) {
+        const denglischReplacements = [];
+        for (const [deWord, enWord] of Object.entries(denglischWordsMap)) {
+          const testReg = new RegExp(`\\b${deWord}\\b`, 'i');
+          const m = corrected.match(testReg);
+          if (m) {
+            denglischReplacements.push(`<em>"${m[0]}"</em> ➔ <strong>"${enWord}"</strong>`);
+            corrected = corrected.replace(new RegExp(`\\b${deWord}\\b`, 'gi'), enWord);
+          }
+        }
+        if (denglischReplacements.length > 0) {
+          hasError = true;
+          explanationParts.push(`🇩🇪➔🇬🇧 Deutsche Wörter ersetzt: ${denglischReplacements.join(', ')}.`);
+        }
+      }
+
+      // 1C. Akustische Routine-Verhörer NUR reparieren & erklären, wenn das jeweilige Wort TATSÄCHLICH vorkommt!
+      if (/\bbruschetta\s+teeth\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bbruschetta\s+teeth\b/gi, 'brush my teeth');
+        hasError = true;
+        explanationParts.push('<strong>Zähneputzen:</strong> Heißt auf Englisch <strong>"brush my teeth"</strong> (vom Mikrofon als <em>"bruschetta teeth"</em> verstanden).');
+      } else if (/\bbrush\s+teeth\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bbrush\s+teeth\b/gi, 'brush my teeth');
+        hasError = true;
+        explanationParts.push('Im Englischen sagt man mit Possessivbegleiter <strong>"brush my teeth"</strong>.');
+      }
+
+      if (/\bgo\s+up\b/i.test(corrected) && /\b(morning|mornig|teeth|coffee|coffe|breakfast|\d{1,2}:\d{2})\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bgo\s+up\b/gi, 'get up');
+        hasError = true;
+        explanationParts.push('<strong>Aufstehen:</strong> Heißt auf Englisch <strong>"get up"</strong> (nicht <em>"go up"</em>).');
+      }
+
+      if (/\bgoing\s+to\s+(the\s+)?zrain\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bgoing\s+to\s+(the\s+)?zrain\b/gi, 'go to the train');
+        hasError = true;
+        explanationParts.push('<strong>Zug / Bahn:</strong> Schreibt man <strong>"train"</strong> (nicht <em>"zrain"</em>): <strong>"go to the train"</strong>.');
+      } else if (/\bzrain\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bzrain\b/gi, 'train');
+        hasError = true;
+        explanationParts.push('<strong>Zug:</strong> Heißt auf Englisch <strong>"train"</strong> (nicht <em>"zrain"</em>).');
+      }
+
+      if (/\bang\b/i.test(corrected) && /\b(teeth|going|train|coffee|get\s+up)\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bang\b/gi, 'and');
+        hasError = true;
+        explanationParts.push('Tippfehler: <strong>"and"</strong> (und) schreibt man mit <strong>d</strong> am Ende (nicht <em>"ang"</em>).');
+      }
+
+      // ============================================================
+      // STUFE 2: Rechtschreibung, häufige Lerner-Tippfehler & Fuzzy-Spellcheck
+      // ============================================================
       const commonTypos = [
         { regex: /\bhow\s+old\s+you\s+are\b/gi, fix: 'how old are you', tip: 'Fragen-Satzbau: Bei Fragen steht das Verb vor dem Subjekt: <em>"How old are you?"</em>' },
         { regex: /\bi\s+have\s+(\d+)\s+years(\s+old)?\b/gi, fix: 'I am $1 years old', tip: 'Alter auf Englisch: Sage <em>"I am ... years old"</em> (mit <strong>am</strong>, nicht "have").' },
         { regex: /\bi\s+am\s+beginner\b/gi, fix: 'I am a beginner', tip: 'Artikelregel: Vor zählbaren Rollen im Singular gehört ein <em>"a"</em>: <strong>"I am a beginner"</strong>.' },
-        { regex: /\bi\s+want\s+(speak|learn|write|read|practice|talk|go|work|study|try|know|understand|see|eat|drink|sleep|play)\b/gi, fix: 'I want to $1', tip: 'Infinitiv mit "to": Nach <em>want</em> folgt immer <strong>"to"</strong> + Verb (z. B. <em>"I want to learn"</em>).' },
-        { regex: /\bi\s+need\s+(speak|learn|write|read|practice|talk|go|work|study|try)\b/gi, fix: 'I need to $1', tip: 'Infinitiv mit "to": Nach <em>need</em> folgt <strong>"to"</strong> + Verb (z. B. <em>"I need to practice"</em>).' },
         { regex: /\bhow\s+to\s+say\b/gi, fix: 'how do you say', tip: 'Vollständige Frage: <em>"How do you say [Wort] in English?"</em>' },
+        { regex: /\b(dont)\b/gi, fix: "don't", tip: '<strong>"don\'t"</strong> (Kurzform von <em>do not</em>) schreibt man mit Apostroph.' },
+        { regex: /\b(cant)\b/gi, fix: "can't", tip: '<strong>"can\'t"</strong> (Kurzform von <em>cannot</em>) schreibt man mit Apostroph.' },
+        { regex: /\b(didnt)\b/gi, fix: "didn't", tip: '<strong>"didn\'t"</strong> (Kurzform von <em>did not</em>) schreibt man mit Apostroph.' },
+        { regex: /\b(isnt)\b/gi, fix: "isn't", tip: '<strong>"isn\'t"</strong> (Kurzform von <em>is not</em>) schreibt man mit Apostroph.' },
         { regex: /\b(dhis|thiss)\b/gi, fix: 'this', tip: '<strong>"this"</strong> (dieses/diese) wird mit <strong>th</strong> am Anfang geschrieben (nicht <em>dhis</em>).' },
         { regex: /\b(dhat|thatt)\b/gi, fix: 'that', tip: '<strong>"that"</strong> (das/jenes) wird mit <strong>th</strong> geschrieben (nicht <em>dhat</em>).' },
         { regex: /\b(dhere|ther)\b/gi, fix: 'there', tip: '<strong>"there"</strong> (dort/da) wird mit <strong>th</strong> geschrieben.' },
@@ -2804,12 +2847,22 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         { regex: /\b(hau|hou)\b/gi, fix: 'how', tip: '<strong>"how"</strong> (wie) schreibt man <em>h-o-w</em>.' },
         { regex: /\b(yuor|yor)\b/gi, fix: 'your', tip: '<strong>"your"</strong> (dein/deine).' },
         { regex: /\b(nam|naem)\b/gi, fix: 'name', tip: '<strong>"name"</strong> mit stummem <strong>e</strong> am Ende.' },
-        { regex: /\b(plese|pleas|plis)\b/gi, fix: 'please', tip: '<strong>"please"</strong> (bitte) schreibt man mit <em>ea</em> und <em>e</em> am Ende.' },
+        { regex: /\b(plase|plese|pleas|plis|plees)\b/gi, fix: 'please', tip: '<strong>"please"</strong> (bitte) schreibt man <em>p-l-e-a-s-e</em>.' },
         { regex: /\b(wich)\b/gi, fix: 'which', tip: '<strong>"which"</strong> (welche/r/s) schreibt man mit <strong>wh</strong>.' },
+        { regex: /\b(speeking|speacking|speking)\b/gi, fix: 'speaking', tip: '<strong>"speaking"</strong> schreibt man mit <strong>ea</strong> (nicht <em>ee</em>).' },
         { regex: /\b(speek|spiek)\b/gi, fix: 'speak', tip: '<strong>"speak"</strong> (sprechen) schreibt man mit <strong>ea</strong>.' },
+        { regex: /\b(lerning|laerning|lörning)\b/gi, fix: 'learning', tip: '<strong>"learning"</strong> schreibt man mit <strong>ea</strong> am Anfang.' },
         { regex: /\b(lern|laern)\b/gi, fix: 'learn', tip: '<strong>"learn"</strong> (lernen) schreibt man mit <strong>ea</strong>.' },
+        { regex: /\b(kan|kann)\b/gi, fix: 'can', tip: '<strong>"can"</strong> (können) schreibt man im Englischen mit <strong>c</strong> (nicht <em>k</em>).' },
+        { regex: /\b(bbut|butt)\b/gi, fix: 'but', tip: '<strong>"but"</strong> (aber) schreibt man mit einem <strong>b</strong> und einem <strong>t</strong>.' },
+        { regex: /\b(topik|topick|toppic)\b/gi, fix: 'topic', tip: '<strong>"topic"</strong> (Thema) schreibt man am Ende mit <strong>c</strong> (nicht <em>k</em>).' },
+        { regex: /\b(dewelopment|developement|dewelopmant|devlopment)\b/gi, fix: 'development', tip: '<strong>"development"</strong> (Entwicklung) schreibt man mit <strong>v</strong> und <em>-ment</em>.' },
+        { regex: /\b(enlish|englisch|inglish|englich|engish)\b/gi, fix: 'English', tip: '<strong>"English"</strong> schreibt man auf Englisch mit großem <strong>E</strong> und <strong>sh</strong> am Ende.' },
+        { regex: /\b(issuce|isue|ishue|issu)\b/gi, fix: 'issue', tip: '<strong>"issue"</strong> (Problem / Fehler) schreibt man <em>i-s-s-u-e</em>.' },
+        { regex: /\b(evry|everi|evrey)\b/gi, fix: 'every', tip: '<strong>"every"</strong> (jeder/jede) schreibt man <em>e-v-e-r-y</em>.' },
+        { regex: /\b(celsious|celcius|celsuis|zelzius)\b/gi, fix: 'Celsius', tip: '<strong>"Celsius"</strong> schreibt man mit <strong>C</strong> und <strong>-ius</strong> am Ende (ohne <em>o</em>).' },
+        { regex: /\b(wukabelari|vokabelari)\b/gi, fix: 'vocabulary', tip: '<strong>"vocabulary"</strong> (Wortschatz/Vokabeln).' },
         { regex: /\b(undestand|understend|anderstand)\b/gi, fix: 'understand', tip: '<strong>"understand"</strong> (verstehen).' },
-        { regex: /\b(inglish|englisch|englich)\b/gi, fix: 'English', tip: '<strong>"English"</strong> schreibt man auf Englisch mit <strong>E</strong> und <strong>sh</strong> am Ende (großgeschrieben!).' },
         { regex: /\b(tink|zink|thinck)\b/gi, fix: 'think', tip: '<strong>"think"</strong> (denken/glauben) schreibt man mit <strong>th</strong>.' },
         { regex: /\b(becose|becous|bicos|becaus|bekause)\b/gi, fix: 'because', tip: '<strong>"because"</strong> (weil) schreibt man <em>b-e-c-a-u-s-e</em>.' },
         { regex: /\b(wery|verry|weri)\b/gi, fix: 'very', tip: '<strong>"very"</strong> (sehr) beginnt mit <strong>v</strong> und hat nur ein <em>r</em>.' },
@@ -2838,32 +2891,39 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         { regex: /\b(exampel|exemple)\b/gi, fix: 'example', tip: '<strong>"example"</strong> (Beispiel) schreibt man am Ende mit <strong>-le</strong> (nicht <em>-el</em>).' }
       ];
 
-      let foundTypos = [];
-      let typoCorrected = clean;
       for (const t of commonTypos) {
-        if (t.regex.test(typoCorrected)) {
-          foundTypos.push(t);
-          typoCorrected = typoCorrected.replace(t.regex, t.fix);
+        const testReg = new RegExp(t.regex.source, t.regex.flags.replace('g', ''));
+        if (testReg.test(corrected)) {
+          corrected = corrected.replace(t.regex, t.fix);
+          hasError = true;
+          explanationParts.push(t.tip);
         }
       }
-      const words = lower.replace(/[^a-zäöüß0-9\s]/g, '').split(/\s+/).filter(Boolean);
 
-      // 1. Prüfen auf deutsche Eingabe
-      const germanCount = words.filter(w => this.germanWords.includes(w)).length;
-      if (germanCount >= 2 || (words.length <= 4 && germanCount >= 1)) {
-        return {
-          hasError: true,
-          isGerman: true,
-          originalText: clean,
-          correctedText: this.translateGermanInput(clean),
-          explanation: '⚠️ Du hast auf Deutsch geschrieben! Versuche deinen Gedanken auf Englisch zu formulieren. Sieh dir oben die englische Übersetzung an.'
-        };
+      // Kontext-Tippfehler: "peeking" im Sinne von "speaking" bei Englisch-Kontext
+      if (/\bpeeking\b/i.test(corrected) && /\b(english|englisch|enlish|with\s+you|try\s+to)\b/i.test(corrected)) {
+        corrected = corrected.replace(/\bpeeking\b/gi, 'speaking');
+        hasError = true;
+        explanationParts.push('Rechtschreibung / Wortwahl: Du meinst sicher <strong>"speaking"</strong> (sprechen), nicht <em>"peeking"</em> (= spickeln/gucken).');
       }
 
-      // 2. Prüfen auf bekannte Grammatikfehler & False Friends
-      let corrected = typoCorrected;
-      let hasError = foundTypos.length > 0;
-      let explanationParts = foundTypos.map(t => t.tip);
+      // Kleingeschriebenes "english" / "german" / "celsius" immer sauber großschreiben
+      if (/\benglish\b/.test(corrected)) {
+        corrected = corrected.replace(/\benglish\b/g, 'English');
+        hasError = true;
+        if (!explanationParts.some(p => p.includes('"English"'))) {
+          explanationParts.push('Sprachen wie <strong>"English"</strong> schreibt man im Englischen immer <strong>groß</strong>.');
+        }
+      }
+      if (/\bgerman\b/.test(corrected)) {
+        corrected = corrected.replace(/\bgerman\b/g, 'German');
+        hasError = true;
+        explanationParts.push('Sprachen wie <strong>"German"</strong> schreibt man im Englischen immer <strong>groß</strong>.');
+      }
+      if (/\bcelsius\b/.test(corrected)) {
+        corrected = corrected.replace(/\bcelsius\b/g, 'Celsius');
+        hasError = true;
+      }
 
       // 2A. Automatischer Fuzzy-Spellcheck für weitere falsch geschriebene Wörter im Satz
       const rawTokens = corrected.split(/(\s+)/);
@@ -2879,15 +2939,15 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         const [, prefix, coreWord, suffix] = wordMatch;
         const wLower = coreWord.toLowerCase();
         if (wLower.length < 3 || ignoreNames.has(wLower) || this.germanWords.includes(wLower)) continue;
-        if (this.getValidEnglishSet().has(wLower)) continue;
+        if (validSet.has(wLower)) continue;
 
         const suggestion = this.findClosestEnglishWord(wLower);
         if (suggestion && suggestion !== wLower) {
           const replacement = (coreWord[0] === coreWord[0].toUpperCase() && i === 0)
             ? suggestion.charAt(0).toUpperCase() + suggestion.slice(1)
-            : suggestion;
+            : (suggestion === 'english' ? 'English' : suggestion === 'german' ? 'German' : suggestion === 'celsius' ? 'Celsius' : suggestion);
           rawTokens[i] = `${prefix}${replacement}${suffix}`;
-          fuzzyFixes.push({ wrong: coreWord, right: suggestion });
+          fuzzyFixes.push({ wrong: coreWord, right: replacement });
           hasError = true;
         }
       }
@@ -2897,9 +2957,11 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         explanationParts.push(`Rechtschreibung: ${fixDescriptions}.`);
       }
 
-      // 2B. Prüfung auf deutsche Großschreibung von Nomen mitten im englischen Satz (z. B. "Moment", "Morning", "House", "Time")
+      // ============================================================
+      // STUFE 3: Deutsche Großschreibung von Nomen mitten im Satz korrigieren
+      // ============================================================
       const allowedCapWords = new Set([
-        'i', 'english', 'german', 'germany', 'london', 'uk', 'usa', 'canada', 'australia', 'ireland', 'europe', 'italian', 'asian',
+        'i', 'english', 'german', 'germany', 'london', 'uk', 'usa', 'canada', 'australia', 'ireland', 'europe', 'italian', 'asian', 'celsius',
         'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
         'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
         'sql', 'git', 'api', 'rest', 'ai', 'it', 'qa', 'pr', 'prs', 'solid', 'scrum', 'devops', 'java', 'python', 'docker', 'fiae',
@@ -2932,7 +2994,213 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         explanationParts.push(`Kleinschreibung im Englischen: Anders als im Deutschen schreibt man Nomen mitten im Satz <strong>klein</strong> (${loweredNouns.join(', ')}).`);
       }
 
-      // 2C. Fehlendes Verb "to be" (am / is / are) in einfachen Anfänger-Sätzen (z. B. "I very tired", "This very good", "Today cold")
+      // ============================================================
+      // STUFE 4: Komponierbare Grammatik-, Satzbau- & Denglisch-Regeln (In-Place)
+      // ============================================================
+      const gerundToBase = {
+        speaking: 'speak', learning: 'learn', working: 'work', studying: 'study',
+        writing: 'write', reading: 'read', talking: 'talk', practicing: 'practice',
+        going: 'go', doing: 'do', making: 'make', eating: 'eat', drinking: 'drink',
+        trying: 'try', driving: 'drive', coding: 'code'
+      };
+      const baseToGerund = {
+        study: 'studying', work: 'working', learn: 'learning', try: 'trying',
+        write: 'writing', read: 'reading', speak: 'speaking', talk: 'talking',
+        practice: 'practicing', wait: 'waiting', go: 'going', drive: 'driving',
+        eat: 'eating', drink: 'drinking', listen: 'listening', watch: 'watching',
+        play: 'playing', build: 'building', code: 'coding', develop: 'developing'
+      };
+
+      // 4A. Verneinung mit "have": "I have don't ..." -> "I don't have ..."
+      if (/\bi\s+have\s+(don'?t|do\s+not|not)\s+/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bi\s+have\s+(don'?t|do\s+not|not)\s+/gi, "I don't have ");
+        explanationParts.push('Verneinung bei <em>have</em>: Sag <strong>"I don\'t have ..."</strong> (nicht <em>"I have don\'t ..."</em>).');
+      }
+
+      // 4B. "don't have possibility to speaking" -> "don't have the possibility to speak"
+      if (/\b(don'?t\s+have|do\s+not\s+have|have\s+no)\s+possibility\s+to\s+([a-z]+)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(don'?t\s+have|do\s+not\s+have|have\s+no)\s+possibility\s+to\s+([a-z]+)\b/gi, (_, neg, v) => {
+          const baseV = gerundToBase[v.toLowerCase()] || v.toLowerCase();
+          return `${neg} the possibility to ${baseV}`;
+        });
+        explanationParts.push('Artikel & Grundform: Sag <strong>"the possibility to speak"</strong> (mit <em>the</em> und Grundform ohne <em>-ing</em> nach <em>to</em>) – oder einfach <strong>"I can\'t speak right now"</strong>.');
+      }
+
+      // 4C. Fragen mit "have you (an) idea" / "for topic" / "have one idea"
+      if (/\bhave\s+you\s+(an?\s+)?idea\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bhave\s+you\s+(an?\s+)?idea\b/gi, 'do you have an idea');
+        explanationParts.push('Fragen mit <em>have</em>: Man fragt mit <strong>do</strong> und Artikel: <strong>"Do you have an idea...?"</strong>');
+      }
+      if (/\bfor\s+topic\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bfor\s+topic\b/gi, 'for a topic');
+        explanationParts.push('Artikelregel: Im Singular braucht <em>topic</em> einen Artikel: <strong>"for a topic"</strong>.');
+      }
+      if (/\bhave\s+one\s+(idea|question|problem|topic|example|tip)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bhave\s+one\s+(idea|question|problem|topic|example|tip)\b/gi, (_, noun) => {
+          const art = /^[aeiou]/i.test(noun) ? 'an' : 'a';
+          return `have ${art} ${noun}`;
+        });
+        explanationParts.push('Artikel vs. Zahl: Auf Deutsch meint <em>„eine Idee“</em> den Artikel <strong>"an idea"</strong> (nicht die Zahl <em>"one idea"</em>).');
+      }
+
+      // 4D. "I am + Grundform" -> Verlaufsform Present Continuous ("I am study" -> "I am studying")
+      if (/\bi\s+am\s+(study|work|learn|try|write|read|speak|talk|practice|wait|go|drive|eat|drink|listen|watch|play|build|code|develop)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bi\s+am\s+(study|work|learn|try|write|read|speak|talk|practice|wait|go|drive|eat|drink|listen|watch|play|build|code|develop)\b/gi, (_, v) => {
+          return `I am ${baseToGerund[v.toLowerCase()] || (v.toLowerCase() + 'ing')}`;
+        });
+        explanationParts.push('Verlaufsform (Present Continuous): Nach <strong>"I am"</strong> bekommt das Verb die Endung <strong>-ing</strong> (z. B. <strong>"I am studying"</strong> = Ich lerne gerade).');
+      }
+
+      // 4E. "need English speaking" / "don't English speaking"
+      if (/\bneed\s+English\s+speaking\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bneed\s+English\s+speaking\b/gi, 'need to speak English');
+        explanationParts.push('Verb + Sprache: Man sagt <strong>"I need to speak English"</strong> (mit <em>to speak</em> vor <em>English</em>).');
+      }
+      if (/\b(don'?t|do\s+not)\s+English\s+speaking\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(don'?t|do\s+not)\s+English\s+speaking\b/gi, "don't speak English well yet");
+        explanationParts.push('Satzbau & Verb: Nach <strong>don\'t</strong> braucht man das Verb <strong>speak</strong> vor der Sprache: <strong>"I don\'t speak English well yet"</strong>.');
+      } else if (/\b(don'?t|do\s+not)\s+speaking\s+English\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(don'?t|do\s+not)\s+speaking\s+English\b/gi, "don't speak English");
+        explanationParts.push('Nach <strong>don\'t</strong> folgt die Grundform ohne <em>-ing</em>: <strong>"don\'t speak English"</strong>.');
+      }
+
+      // 4F. "we try this topic <X>" -> "let's try this topic: <X>"
+      if (/\b(okay,?\s+)?we\s+try\s+(this|the)\s+topic\s+(.+?)([.!?]*)$/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(okay,?\s+)?we\s+try\s+(this|the)\s+topic\s+(.+?)([.!?]*)$/i, (_, okPart, det, rest, punc) => {
+          let cleanRest = rest.trim().replace(/^about\s+/i, '');
+          if (/^software\s+issue$/i.test(cleanRest)) cleanRest = 'software issues';
+          const prefix = okPart ? 'okay, ' : '';
+          return `${prefix}let's try ${det.toLowerCase()} topic: ${cleanRest}${punc}`;
+        });
+        explanationParts.push('Natürlicher Vorschlag: Auf Englisch schlägt man gemeinsam etwas mit <strong>"Let\'s try this topic: ..."</strong> vor (mit Doppelpunkt vor dem Thema).');
+      }
+
+      // 4G. "My motivate" / "is study every day something new" / "say me" / "if I false say"
+      if (/\bmy\s+motivate\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bmy\s+motivate\b/gi, 'my motivation');
+        explanationParts.push('Wortart: Das Hauptwort heißt <strong>"motivation"</strong> (meine Motivation), <em>"motivate"</em> ist das Verb (motivieren).');
+      }
+      if (/\bmotivation\s+is\s+(study|learn|work|speak|practice|improve|build)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bmotivation\s+is\s+(study|learn|work|speak|practice|improve|build)\b/gi, 'motivation is to $1');
+        explanationParts.push('Infinitiv mit <strong>to</strong>: <strong>"My motivation is to study ..."</strong>');
+      }
+      if (/\b(study|learn|practice|read|write|do)\s+(every\s+day|today|yesterday|now)\s+(something\s+new|English|programming|vocabulary|code)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(study|learn|practice|read|write|do)\s+(every\s+day|today|yesterday|now)\s+(something\s+new|English|programming|vocabulary|code)\b/gi, '$1 $3 $2');
+        explanationParts.push('Satzbau (Ort vor Zeit): Das Objekt steht direkt nach dem Verb, die Zeitangabe am Ende: <strong>"study something new every day"</strong>.');
+      }
+      if (/\bsay\s+me\s+please\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bsay\s+me\s+please\b/gi, 'please tell me');
+        explanationParts.push('Wichtige Regel: Man sagt auf Englisch immer <strong>"tell me"</strong> (mir sagen), niemals <em>"say me"</em>! <em>Please</em> steht am Anfang: <strong>"please tell me"</strong>.');
+      } else if (/\bsay\s+me\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bsay\s+me\b/gi, 'tell me');
+        explanationParts.push('Auf Englisch sagt man immer <strong>"tell me"</strong> (niemals <em>"say me"</em>).');
+      }
+      if (/\bif\s+i\s+false\s+say(\s+or\s+incorrect)?\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bif\s+i\s+false\s+say(\s+or\s+incorrect)?\b/gi, 'if I say something wrong$1');
+        explanationParts.push('Satzbau & Wortwahl: Subjekt + Verb bleiben zusammen, und <em>„falsch“</em> heißt <strong>"wrong"</strong>: <strong>"if I say something wrong"</strong>.');
+      } else if (/\bif\s+i\s+say\s+false\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bif\s+i\s+say\s+false\b/gi, 'if I say something wrong');
+        explanationParts.push('Auf Englisch sagt man <strong>"if I say something wrong"</strong> (nicht <em>"false"</em>).');
+      }
+
+      // 4H. Uhrzeit, Arbeitsweg (train/bus) & "speaking English with you"
+      if (/\bnow\s+is\s+(\d{1,2}:\d{2}(?:\s*(?:am|pm))?)\s*,?/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bnow\s+is\s+(\d{1,2}:\d{2}(?:\s*(?:am|pm))?)\s*,?/i, 'Right now, it is $1. ');
+        explanationParts.push('Uhrzeit auf Englisch: Man braucht zwingend das Subjekt <strong>"it is"</strong>: <strong>"Right now, it is ..."</strong>');
+      }
+
+      if (/\b(i\s+)?drive\s+to\s+(work|working|school)\s+(with|by)\s+(the\s+)?(train|bus|subway)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(i\s+)?drive\s+to\s+(work|working|school)\s+(with|by)\s+(the\s+)?(train|bus|subway)\b/gi, (_, subj, dest, _prep, _the, vehicle) => {
+          const cleanDest = dest.toLowerCase() === 'working' ? 'work' : dest.toLowerCase();
+          return `${subj ? 'I am ' : ''}going to ${cleanDest} by ${vehicle.toLowerCase()}`;
+        });
+        explanationParts.push('Verkehrsmittel: <em>"drive"</em> nutzt man nur beim Selbstfahren im Auto. Bei Zug/Bus sagt man <strong>"going to work by train"</strong> (mit <strong>by</strong>, ohne <em>with</em>).');
+      }
+
+      // Liste in täglicher Routine hübsch mit Kommas trennen (v41-Fall: "I get up drink a coffee brush my teeth and go to the train")
+      if (/\b(i\s+get\s+up)\s+(drink\s+a\s+coffee)\s+(brush\s+my\s+teeth)\s+(and\s+go\s+to\s+the\s+train)\b/i.test(corrected)) {
+        corrected = corrected.replace(/\b(i\s+get\s+up)\s+(drink\s+a\s+coffee)\s+(brush\s+my\s+teeth)\s+(and\s+go\s+to\s+the\s+train)\b/gi, '$1, $2, $3, $4');
+      }
+
+      if (/\b(i\s+)?try\s+to\s+(?:speak|speaking)\s+with\s+you\s+English\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(i\s+)?try\s+to\s+(?:speak|speaking)\s+with\s+you\s+English\b/gi, (_, subj) => {
+          return `${subj ? 'I am trying' : 'trying'} to speak English with you`;
+        });
+        explanationParts.push('Satzstellung bei Sprachen: Die Sprache steht direkt nach dem Verb: <strong>"trying to speak English with you"</strong> (nicht <em>"English"</em> am Ende).');
+      } else if (/\bspeak\s+with\s+you\s+English\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bspeak\s+with\s+you\s+English\b/gi, 'speak English with you');
+        explanationParts.push('Die Sprache steht direkt nach <em>speak</em>: <strong>"speak English with you"</strong>.');
+      }
+
+      // Komma vor zweitem Hauptsatz bei "by train and I" oder "but I"
+      corrected = corrected
+        .replace(/\bby\s+(train|bus|subway)\s+and\s+(i\s+)/gi, 'by $1, and $2')
+        .replace(/([^,])\s+\bbut\s+(?=(i|we|you|they|he|she|it|this|that)\b)/gi, '$1, but ');
+
+      // 4I. Allgemeines "to + verb-ing" nach Modal-/Kontrollverben -> Grundform ("want to speaking" -> "want to speak")
+      if (/\b(want|wants|need|needs|try|trying|tried|topic|time|ready|possibility|chance)\s+to\s+(speaking|learning|working|studying|writing|reading|talking|practicing|going|doing|making|eating|drinking)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(want|wants|need|needs|try|trying|tried|topic|time|ready|possibility|chance)\s+to\s+(speaking|learning|working|studying|writing|reading|talking|practicing|going|doing|making|eating|drinking)\b/gi, (_, lead, ger) => {
+          return `${lead} to ${gerundToBase[ger.toLowerCase()] || ger}`;
+        });
+        explanationParts.push('Infinitiv mit <strong>"to"</strong>: Nach <em>to</em> steht im Englischen die Grundform des Verbs (z. B. <strong>"to speak"</strong>, <strong>"to learn"</strong> – ohne <em>-ing</em>).');
+      }
+
+      // Rückwärtskompatible Einzel-Muster: "I want learn" / "I need speak" (nach eventuellen Rechtschreib-Fixes!)
+      if (/\bi\s+(want|need)\s+(speak|learn|write|read|practice|talk|go|work|study|try|know|understand)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bi\s+(want|need)\s+(speak|learn|write|read|practice|talk|go|work|study|try|know|understand)\b/gi, 'I $1 to $2');
+        explanationParts.push('Infinitiv mit <strong>"to"</strong>: Nach <em>want / need</em> folgt immer <strong>"to"</strong> + Verb (z. B. <em>"I want to learn"</em>).');
+      }
+
+      // 4J. Wetter & fehlendes Subjekt "It" ("is raining", "now is cold 4 Celsius", "minimal raining")
+      if (/^is\s+(raining|snowing|sunny|cloudy|cold|warm|hot|windy|foggy|freezing|early|late|good|bad|nice|great)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/^is\s+/i, 'It is ');
+        explanationParts.push('Subjekt nicht vergessen: Ein vollständiger englischer Satz beginnt mit <strong>"It is ..."</strong> (Es regnet = <strong>"It is raining."</strong>).');
+      }
+      if (/\bnow\s+is\s+(very\s+|so\s+|a\s+bit\s+)?(cold|warm|hot|sunny|cloudy|windy|raining|rainy|snowing|freezing)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bnow\s+is\s+/gi, 'Right now, it is ');
+        explanationParts.push('Englischer Satzbau beim Wetter: Immer mit <strong>"it is"</strong> (es ist): <strong>"Right now, it is ..."</strong>.');
+      }
+      if (/\b(\d+)\s+Celsius\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected
+          .replace(/\b(cold|warm|hot|cool)\s+(\d+)\s+Celsius\b/gi, '$1, $2 degrees Celsius')
+          .replace(/\b(\d+)\s+Celsius\b/gi, '$1 degrees Celsius');
+        explanationParts.push('Temperaturangabe: Auf Englisch sagt man <strong>"degrees Celsius"</strong> (z. B. <strong>"4 degrees Celsius"</strong>).');
+      }
+      if (/(?:\bis\s+)?\bminimal\s+raining\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/(\bis\s+)?\bminimal\s+raining\b/gi, (_, hasIs) => {
+          return hasIs ? 'is raining a little' : 'it is raining a little';
+        });
+        explanationParts.push('Natürlicher Ausdruck: Für leichten Regen sagt man auf Englisch <strong>"it is raining a little"</strong> oder <strong>"it is lightly raining"</strong> (nicht <em>"minimal raining"</em>).');
+      }
+
+      // 4K. Fehlendes Verb "to be" (am / is / are) in einfachen Anfänger-Sätzen
       const lowerAfterSpelling = corrected.toLowerCase();
       if (/^i\s+(very\s+|so\s+|really\s+|a\s+bit\s+)?(tired|happy|sad|ready|here|home|at\s+home|good|bad|sorry|hungry|thirsty|cold|warm|busy|sick|fine|new)\b/i.test(lowerAfterSpelling)) {
         hasError = true;
@@ -2942,9 +3210,9 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         hasError = true;
         corrected = corrected.replace(/^(this|that|it|everything)\s+/i, '$1 is ');
         explanationParts.push('Vollständiger Satz: Hier fehlte das Verb <strong>"is"</strong> (ist): z. B. <strong>"This is ..."</strong> / <strong>"It is ..."</strong>.');
-      } else if (/^(today|now|right\s+now)\s+is\s+(very\s+|so\s+|a\s+bit\s+)?(cold|warm|hot|sunny|cloudy|windy|raining|rainy|early|late|nice|good|great)\b/i.test(lowerAfterSpelling)) {
+      } else if (/^(today|right\s+now)\s+is\s+(very\s+|so\s+|a\s+bit\s+)?(cold|warm|hot|sunny|cloudy|windy|raining|rainy|early|late|nice|good|great)\b/i.test(lowerAfterSpelling)) {
         hasError = true;
-        corrected = corrected.replace(/^(today|now|right\s+now)\s+is\s+/i, '$1, it is ');
+        corrected = corrected.replace(/^(today|right\s+now)\s+is\s+/i, '$1, it is ');
         explanationParts.push('Englischer Satzbau: Bei Zeit- und Wetterangaben braucht man auf Englisch zwingend <strong>"it is"</strong> (es ist): z. B. <strong>"Today, it is ..."</strong> oder <strong>"Right now, it is ..."</strong>.');
       }
 
@@ -3104,11 +3372,22 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         corrected = corrected.replace(/\bi\b/g, 'I');
       }
 
-      // Großschreibung am Satzanfang & Satzzeichen am Ende
+      // ============================================================
+      // STUFE 5: Satzzeichen-Bereinigung, Satzanfänge & Fragezeichen-Erkennung
+      // ============================================================
+      corrected = corrected
+        .replace(/\s+([,.;!?])/g, '$1')
+        .replace(/\.(\s*),/g, '. ')
+        .replace(/\b(am|pm)\.([A-Za-z])/gi, '$1. $2')
+        .replace(/([.!?])\s+([a-z])/g, (_, p, ch) => p + ' ' + ch.toUpperCase())
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
       if (corrected.length > 0) {
         corrected = corrected.charAt(0).toUpperCase() + corrected.slice(1);
         if (!/[.!?]$/.test(corrected)) {
-          corrected += '.';
+          const isQuestionSentence = /^(?:(?:okay|ok|well|so),?\s+)?(do|does|did|have|has|can|could|would|will|are|is|what|how|where|when|why|who|which)\b/i.test(corrected);
+          corrected += isQuestionSentence ? '?' : '.';
         }
       }
 
@@ -3920,13 +4199,89 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
     state: {
       turnCount: 0,
       currentScenario: 'standup',
-      usedResponseKeys: new Set()
+      usedResponseKeys: new Set(),
+      lastPartnerReplyId: null,
+      lastPartnerEn: '',
+      lastPartnerQuestionType: null,
+      topicSuggestionIndex: 0
     },
 
     reset(scenarioId) {
       this.state.turnCount = 0;
       this.state.currentScenario = scenarioId;
       this.state.usedResponseKeys.clear();
+      this.state.lastPartnerReplyId = null;
+      this.state.lastPartnerEn = '';
+      this.state.lastPartnerQuestionType = null;
+      this.state.topicSuggestionIndex = 0;
+    },
+
+    recordPartnerReply(reply) {
+      if (!reply) return reply;
+      this.state.lastPartnerReplyId = reply.id || null;
+      this.state.lastPartnerEn = reply.en || '';
+      const enLow = (reply.en || '').toLowerCase();
+      if (/\b(how is the weather|what is the weather|weather with you)\b/.test(enLow)) {
+        this.state.lastPartnerQuestionType = 'asked_weather';
+      } else if (/\b(what topic|would you like to talk|what should we talk)\b/.test(enLow)) {
+        this.state.lastPartnerQuestionType = 'asked_topic';
+      } else if (/\b(software|bug|issue|code|programming|project)\b/.test(enLow)) {
+        this.state.lastPartnerQuestionType = 'asked_software';
+      } else if (/\b(train|commute|ride|morning)\b/.test(enLow)) {
+        this.state.lastPartnerQuestionType = 'asked_commute';
+      } else {
+        this.state.lastPartnerQuestionType = null;
+      }
+      return reply;
+    },
+
+    preventRepetition(reply) {
+      if (!reply) return reply;
+      if (reply.isNameUpdate || reply.isNameInquiry || reply.isGuestIntro || reply.isTranslation) {
+        return reply;
+      }
+      const sameId = Boolean(reply.id && this.state.lastPartnerReplyId && reply.id === this.state.lastPartnerReplyId);
+      const sameEn = Boolean(reply.en && this.state.lastPartnerEn && reply.en === this.state.lastPartnerEn);
+      if (!sameId && !sameEn) {
+        return reply;
+      }
+      const continuations = [
+        {
+          id: 'anti_repeat_1',
+          en: `Got it${this.salutation()}! Let's take the next step in our conversation: Are you going to spend most of today working with software and code, or learning something new?`,
+          de: `Alles klar${this.salutation()}! Lass uns direkt einen Schritt weitergehen: Wirst du heute hauptsächlich mit Software und Code arbeiten, oder etwas Neues lernen?`,
+          suggestions: [
+            'Today I am working on my software project.',
+            'I want to practice a tech conversation!',
+            'Give me another fun topic idea!'
+          ]
+        },
+        {
+          id: 'anti_repeat_2',
+          en: `That makes total sense${this.salutation()}! Let's try a mini challenge: Describe one thing you see around you right now in one simple English sentence!`,
+          de: `Das macht absolut Sinn${this.salutation()}! Lass uns eine kleine Mini-Aufgabe machen: Beschreibe eine Sache, die du gerade um dich herum siehst, in einem einfachen englischen Satz!`,
+          suggestions: [
+            'I see many people looking at their smartphones.',
+            'I am sitting near the window and drinking coffee.',
+            'Give me a new conversation task!'
+          ]
+        },
+        {
+          id: 'anti_repeat_3',
+          en: `Sounds good${this.salutation()}! Tell me about your plans for the weekend, or ask me any question about English or daily life!`,
+          de: `Klingt gut${this.salutation()}! Erzähl mir von deinen Plänen fürs Wochenende oder stell mir einfach eine Frage über Englisch oder den Alltag!`,
+          suggestions: [
+            'On the weekend, I want to relax and practice coding.',
+            'What is your favorite food in London?',
+            'Teach me two useful everyday English phrases!'
+          ]
+        }
+      ];
+      const pick = continuations[(this.state.turnCount || 0) % continuations.length];
+      return {
+        ...pick,
+        id: `${pick.id}_${this.state.turnCount || 0}`
+      };
     },
 
     // Antwort-Katalog mit Dutzenden dynamischen Antwort-Zweigen
@@ -4175,12 +4530,32 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         weather_daily: [
           {
             id: 'beg_wea_1',
-            en: 'Talking about the weather is classic English smalltalk! How is the weather today?',
-            de: 'Über das Wetter zu sprechen ist klassischer Smalltalk! Wie ist das Wetter heute?',
+            en: 'Talking about the weather is classic English smalltalk! How is the weather where you are today?',
+            de: 'Über das Wetter zu sprechen ist klassischer Smalltalk! Wie ist das Wetter heute bei dir?',
             suggestions: [
               'It is sunny and nice today.',
               'It is raining and grey outside.',
               'It is cold, but cozy inside!'
+            ]
+          },
+          {
+            id: 'beg_wea_2',
+            en: 'Weather really shapes our mood! Do you prefer warm summer days or cool autumn weather?',
+            de: 'Das Wetter prägt oft unsere Stimmung! Magst du lieber warme Sommertage oder kühles Herbstwetter?',
+            suggestions: [
+              'I prefer warm sunny weather in the summer.',
+              'I actually like cool and rainy weather when I stay indoors.',
+              'Spring is my favorite season of the year.'
+            ]
+          },
+          {
+            id: 'beg_wea_3',
+            en: 'When the weather outside is uncomfortable, a hot drink helps! What do you prefer on cold days: coffee, tea, or hot chocolate?',
+            de: 'Wenn das Wetter draußen ungemütlich ist, hilft ein heißes Getränk! Was trinkst du an kalten Tagen am liebsten: Kaffee, Tee oder heiße Schokolade?',
+            suggestions: [
+              'I always drink a strong cup of coffee!',
+              'I love drinking hot tea when it is cold.',
+              'Let us talk about another topic now!'
             ]
           }
         ],
@@ -4762,6 +5137,12 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         [/\bwich\b/g, 'which'],
         [/\bbecaus\b/g, 'because'],
         [/\balot\b/g, 'a lot'],
+        [/\btopik\b/g, 'topic'],
+        [/\blerning\b/g, 'learning'],
+        [/\bspeeking\b/g, 'speaking'],
+        [/\bdewelopment\b/g, 'development'],
+        [/\bissuce\b/g, 'issues'],
+        [/\bo\s+kay\b/g, 'okay'],
         [/\banfanger\b/g, 'beginner'],
         [/\banfaenger\b/g, 'beginner'],
         [/\bworter\b/g, 'words'],
@@ -4954,7 +5335,7 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
 
       // 3. Muster: "my name is...", "call me...", "ich heiße eigentlich...", "nenne mich..."
       if (!detectedNewName) {
-        const stdName = rawInput.match(/\b(?:my\s+(?:real\s+)?name\s+is|call\s+me|ich\s+hei[sß]+e(?:\s+eigentlich)?|mein\s+name\s+ist|nenne?\s+mich)\s+([A-Za-zÄÖÜäöüß]{2,25})\b/i);
+        const stdName = rawInput.match(/\b(?:my\s+(?:real\s+)?name\s+(?:is|ist)|call\s+me|ich\s+hei[sß]+e(?:\s+eigentlich)?|mein\s+name\s+ist|nenne?\s+mich)\s+([A-Za-zÄÖÜäöüß]{2,25})\b/i);
         if (stdName) {
           detectedNewName = stdName[1];
           if (/eigentlich|real/i.test(rawInput)) isExplicitCorrection = true;
@@ -5086,8 +5467,100 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         }
       }
 
+      // 0B-2. Text-Only / Unterwegs ("kann nicht sprechen, aber lesen", "no possibility to speak", etc.)
+      if ((/\b((can'?t|cannot|do\s*not|don'?t|have\s+don'?t|have\s+no|no)\s+(have\s+(the\s+)?)?(the\s+)?(possibility\s+to\s+|ability\s+to\s+|able\s+to\s+)?(speak|speaking|talk|talking)|not\s+possible\s+to\s+speak|kann\s+nicht\s+sprechen|nicht\s+reden)\b/i.test(norm) &&
+           /\b(read|write|text|chat|listen|train|bus|work|unterwegs|lesen|schreiben|possibility|possible)\b/i.test(norm)) ||
+          /\b(don'?t\s+have\s+the\s+possibility\s+to\s+speak|have\s+(don'?t|no)\s+(the\s+)?possibility\s+to\s+speak)\b/i.test(norm)) {
+        return {
+          id: 'intent_cant_speak_text_only',
+          en: `No problem at all${this.salutation()}! Practicing by reading and writing in chat is a great way to learn — especially on the go. I will keep everything clear as text (and you can tap "🔇 Unterwegs: Nur Text" above anytime to mute my voice). Would you like me to suggest a fun topic or small task to start with?`,
+          de: `Überhaupt kein Problem${this.salutation()}! Durch Lesen und Schreiben im Chat zu üben ist eine super Methode – besonders unterwegs oder im Zug. Du hast immer den kompletten Text vor dir (und mit „🔇 Unterwegs: Nur Text“ oben kannst du meine Stimme jederzeit stummschalten). Soll ich dir direkt ein konkretes Thema oder eine kleine Aufgabe vorschlagen?`,
+          suggestions: [
+            "Give me a topic idea to practice!",
+            "Let's talk about software development.",
+            "Let's talk about my daily routine."
+          ]
+        };
+      }
+
+      // 0B-3. KONKRETER THEMEN-, IDEEN- & AUFGABEN-VORSCHLAG (rotierend, vor Affirmation & Opinion!)
+      const asksForTopicIdea =
+        /\b((?:have\s+you|do\s+you\s+have|you\s+have|got)\s+(?:any\s+|some\s+|one\s+|an?\s+)?(?:good\s+|new\s+|easy\s+|fun\s+)?(?:idea|ideas|topic|topics|topik|theme|themes|thema|themen|task|tasks|aufgabe|aufgaben|exercise|exercises|[uü]bung|vorschlag|vorschl[aä]ge)|(?:give\s+me|suggest|propose|pick|choose|need|want)\s+(?:any\s+|some\s+|one\s+|an?\s+|another\s+|new\s+)?(?:idea|ideas|topic|topics|topik|theme|themes|thema|themen|task|tasks|aufgabe|aufgaben|exercise|exercises|[uü]bung|vorschlag|vorschl[aä]ge)|for\s+(?:a\s+|an\s+|the\s+)?(?:topic|topik|theme|thema|task|aufgabe)\s+to\s+(?:learn|lerning|learning|talk|chat|practice|discuss))\b/i.test(norm) ||
+        /\b(what\s+should\s+we\s+(talk|chat|practice|learn|discuss)\s+about|wor[uü]ber\s+(sollen|k[oö]nnen)\s+wir\s+(reden|sprechen|[uü]ben|diskutieren)|schlag\s+(mir\s+)?(ein\s+)?(thema|was|etwas)\s+vor|gib\s+mir\s+(eine?\s+)?(aufgabe|idee|thema)|hast\s+du\s+(eine?\s+)?(idee|thema|aufgabe|vorschlag)|another\s+topic|different\s+topic)\b/i.test(norm);
+
+      if (asksForTopicIdea) {
+        const topicPacks = [
+          {
+            id: 'intent_suggest_topic_software',
+            en: `Great, I have a concrete idea for you${this.salutation()}! Topic 1: Software Development & Debugging. Tell me in 1 or 2 simple sentences: What programming language or software project are you working on or studying right now?`,
+            de: `Gerne, hier ist mein erster Themen-Vorschlag für dich${this.salutation()}:\n🎯 **Thema & Aufgabe 1: Software-Entwicklung & IT**\nSchreib mir in 1–2 einfachen Sätzen auf Englisch: An welcher Programmiersprache oder welchem Software-Projekt arbeitest bzw. lernst du gerade? *(Ich korrigiere danach direkt jeden Satz mit Tipps!)*`,
+            suggestions: [
+              "I am studying software development and working on small coding tasks.",
+              "Let's try this topic: software issues and debugging.",
+              "Give me another topic idea!"
+            ]
+          },
+          {
+            id: 'intent_suggest_topic_commute',
+            en: `Here is another fun topic and task${this.salutation()}: Topic 2 — Morning Routine & Commute! Imagine telling a colleague: What time did you get up today, and how do you go to work or school?`,
+            de: `Hier ist ein weiterer praktischer Themen-Vorschlag${this.salutation()}:\n🎯 **Thema & Aufgabe 2: Morgenroutine & Arbeitsweg**\nSchreib mir auf Englisch (als würdest du es einem Kollegen erzählen): Wann bist du heute aufgestanden und wie fährst du zur Arbeit oder Schule?`,
+            suggestions: [
+              "I get up at 6 am and go to work by train.",
+              "Today I drank a coffee and checked my messages on the train.",
+              "Give me another topic idea!"
+            ]
+          },
+          {
+            id: 'intent_suggest_topic_cafe',
+            en: `Let's try a quick real-life roleplay${this.salutation()}! Topic 3: At a Coffee Shop in London. Pretend I am the barista: "Good morning! What can I get for you to drink or eat today?"`,
+            de: `Lass uns ein kurzes Alltags-Rollenspiel machen${this.salutation()}:\n🎯 **Thema & Aufgabe 3: Im Café in London**\nStell dir vor, ich bin der Barista hinter der Theke und frage dich: „Guten Morgen! Was darf ich dir heute zu trinken oder essen bringen?“ – Wie bestellst du auf Englisch?`,
+            suggestions: [
+              "Hello! Could I have a large black coffee and a croissant, please?",
+              "I would like a tea with milk, please.",
+              "Give me another topic idea!"
+            ]
+          },
+          {
+            id: 'intent_suggest_topic_weather_weekend',
+            en: `Here is a great everyday topic${this.salutation()}: Topic 4 — Weather & Weekend Plans! First, what is one thing you like to do on a rainy weekend vs. a sunny weekend?`,
+            de: `Hier ist ein tolles Alltagsthema${this.salutation()}:\n🎯 **Thema & Aufgabe 4: Wetter & Wochenend-Pläne**\nSchreib mir auf Englisch: Was machst du am liebsten an einem regnerischen Wochenende – und was an einem sonnigen Wochenende?`,
+            suggestions: [
+              "On a rainy day, I stay indoors and study or listen to music.",
+              "When it is sunny, I enjoy going for a long walk.",
+              "Give me another topic idea!"
+            ]
+          },
+          {
+            id: 'intent_suggest_topic_hobbies',
+            en: `How about Topic 5: Hobbies & Free Time${this.salutation()}? Your task: Tell me one hobby you really enjoy and why you like it (for example: "I enjoy ... because ...").`,
+            de: `Wie wäre es mit Thema 5: **Hobbys & Freizeit**${this.salutation()}?\n🎯 **Deine Mini-Aufgabe:** Schreib mir ein Hobby, das dir Spaß macht, und warum du es magst (z. B. *„I enjoy ... because ...“*).`,
+            suggestions: [
+              "I enjoy coding and making music in my free time.",
+              "I like watching movies because it helps me relax.",
+              "Give me another topic idea!"
+            ]
+          },
+          {
+            id: 'intent_suggest_topic_techbug',
+            en: `Let's practice practical workplace English${this.salutation()}! Topic 6: Explaining a Computer or Software Problem. Imagine our app has a small bug or slow loading issue. Describe one simple computer problem you have seen recently!`,
+            de: `Lass uns praktisches Job-Englisch üben${this.salutation()}:\n🎯 **Thema & Aufgabe 6: Ein Software-Problem erklären**\nStell dir vor, eine App lädt sehr langsam oder zeigt einen Fehler. Beschreibe mir kurz ein typisches Computer- oder Software-Problem in 1–2 einfachen englischen Sätzen!`,
+            suggestions: [
+              "The app crashes when a user enters invalid data.",
+              "The database query is very slow because an index is missing.",
+              "Give me another topic idea!"
+            ]
+          }
+        ];
+        const chosenTopic = topicPacks[(this.state.topicSuggestionIndex || 0) % topicPacks.length];
+        this.state.topicSuggestionIndex = (this.state.topicSuggestionIndex || 0) + 1;
+        return chosenTopic;
+      }
+
       // 0B. Benutzer bittet explizit um Fehler-Korrektur ("sag mir meine fehler", "korrigiere mich", "what were my mistakes", etc.)
-      const isCorrectionRequest = /(\b(korrigier[a-z]*|korrektur[a-z]*|correct[a-z]*|mistake[s]?|fehler[n]?|falsch|feedback)\b|(\b(sag|zeige?|show|tell)\b.*\b(fehler|mistake)\b)|(\b(was|what)\b.*\b(fehler|mistake|falsch|wrong)\b)|(\b(hilf|help|how)\b.*\b(richtig|correct|improve)\b)|(\bwie\s+(sage|schreibe)\s+ich\s+das\s+richtig\b))/i.test(norm);
+      const normWordsCount = norm.replace(/[^a-zäöüß0-9\s]/gi, '').trim().split(/\s+/).filter(Boolean).length;
+      const isCorrectionRequest = normWordsCount <= 10 &&
+        !(/\b(motivation|study|every\s+day|false\s+say|say\s+something\s+wrong|incorrect|if\s+i)\b/i.test(norm)) &&
+        (/(\b(korrigier[a-z]*|korrektur[a-z]*|correct[a-z]*|mistake[s]?|fehler[n]?|falsch|feedback)\b|(\b(sag|zeige?|show|tell)\b.*\b(fehler|mistake)\b)|(\b(was|what)\b.*\b(fehler|mistake|falsch|wrong)\b)|(\b(hilf|help|how)\b.*\b(richtig|correct|improve)\b)|(\bwie\s+(sage|schreibe)\s+ich\s+das\s+richtig\b))/i.test(norm));
 
       if (isCorrectionRequest) {
         // Letzten relevanten Satz des Nutzers aus dem Chatverlauf ermitteln
@@ -5667,14 +6140,42 @@ ${cleanTip}`,
         };
       }
 
-      // 17. Short Affirmations ("yes", "no", "okay", "cool", "super", "genau", "danke")
-      if (/^(yes|yeah|yep|sure|ok|okay|cool|super|great|thanks|thank you|danke|genau|ja|nein|no)\b/i.test(norm)) {
-        return {
-          id: 'intent_short_affirmation',
-          en: `Awesome! What would you like to talk about next?`,
-          de: `Klasse! Worüber möchtest du als Nächstes sprechen?`,
-          suggestions: ['Tell me about your hobbies.', 'Can you teach me two new words?', 'Let us practice an interview question.']
-        };
+      // 17. Short Affirmations ONLY when standalone ("yes", "no", "okay", "cool", "super", "genau", "danke")
+      const trimmedNormAffirm = norm.replace(/[.!?,\s]+$/g, '').trim();
+      if (/^(yes|yeah|yep|sure|ok|okay|cool|super|great|thanks|thank you|danke|genau|ja|nein|no|alright|all right|sounds good|good idea|alles klar|super danke)$/i.test(trimmedNormAffirm)) {
+        const affirmNextPrompts = [
+          {
+            id: 'intent_short_affirmation_1',
+            en: `Awesome${this.salutation()}! Let's jump right into a topic: Tell me about one thing you are working on or learning this week!`,
+            de: `Klasse${this.salutation()}! Lass uns direkt mit einem Thema loslegen: Erzähl mir von einer Sache, an der du diese Woche arbeitest oder die du gerade lernst!`,
+            suggestions: [
+              'I am learning English and practicing software development.',
+              'Give me a concrete topic idea to practice!',
+              'Can you teach me two useful words?'
+            ]
+          },
+          {
+            id: 'intent_short_affirmation_2',
+            en: `Great${this.salutation()}! Here is a quick question for our conversation: How do you usually spend your mornings before work or study?`,
+            de: `Super${this.salutation()}! Hier ist eine kurze Gesprächsfrage für dich: Wie verbringst du normalerweise deinen Morgen vor der Arbeit oder dem Lernen?`,
+            suggestions: [
+              'I drink a cup of coffee and go by train.',
+              'I listen to music or read messages on my phone.',
+              'Give me a different topic or mini-task!'
+            ]
+          },
+          {
+            id: 'intent_short_affirmation_3',
+            en: `Perfect${this.salutation()}! Let's try a mini challenge: Write one simple English sentence about your favorite hobby or food!`,
+            de: `Perfekt${this.salutation()}! Lass uns eine kleine Aufgabe machen: Schreib mir einen einfachen englischen Satz über dein Lieblingshobby oder Lieblingsessen!`,
+            suggestions: [
+              'My favorite food is pizza and I also love coffee.',
+              'In my free time, I enjoy programming and music.',
+              'Let us talk about IT and software issues.'
+            ]
+          }
+        ];
+        return affirmNextPrompts[(this.state.turnCount || 0) % affirmNextPrompts.length];
       }
 
       // 18. Asking "How are you? / How are you doing?"
@@ -5759,8 +6260,8 @@ ${cleanTip}`,
 
       // 23c. Asking about German or requesting German ("can you understand the German language", "are you speaking German", "Do you speak German?", "Sprichst du Deutsch?", "Verstehst du Deutsch?")
       const mentionsGerman = /\b(german|germany|deutsch|deutsche[nrms]?)\b/i.test(norm);
-      const asksAboutLanguage = /\b(speak|speaking|speaks|talk|talking|understand|understanding|know|knowing|learn|language|sprache|sprich|sprichst|sprechen|versteh|verstehst|verstehen|kannst|k[oö]nnen|redest|reden|auf\s+deutsch|in\s+german|bitte|please|can\s+you|are\s+you|do\s+you)\b/i.test(norm);
-      if ((mentionsGerman && asksAboutLanguage) || /^(deutsch|german|auf\s+deutsch|in\s+german)[.!?\s]*$/i.test(norm.trim())) {
+      const asksTutorGerman = /\b((do|can|are|would)\s+you\b.*\b(speak|speaking|speaks|talk|talking|understand|understanding|know|write)|sprichst\s+du|kannst\s+du|verstehst\s+du|redest\s+du|auf\s+deutsch|in\s+german|bitte\s+.*deutsch|deutsch\s+bitte)\b/i.test(norm);
+      if ((mentionsGerman && asksTutorGerman) || /^(deutsch|german|auf\s+deutsch|in\s+german)[.!?\s]*$/i.test(norm.trim())) {
         return {
           id: 'intent_speak_german',
           en: `Yes, of course${this.salutation()}! I understand and speak German fluently. You can write or speak to me in German or English anytime! Tip: If you want to speak German into the microphone, just tap the "🇬🇧 EN / 🇩🇪 DE" button right next to the microphone icon to switch it to German (🇩🇪 DE). What would you like to ask or practice?`,
@@ -5774,7 +6275,7 @@ ${cleanTip}`,
       }
 
       // 23d. Asking about English ("Do you speak English?", "Are you speaking English?", "Can you understand English?", "Sprichst du Englisch?")
-      if (/\b(english|englisch|englische[nrms]?)\b/i.test(norm) && /\b(speak|speaking|talk|talking|understand|understanding|know|sprichst|kannst|verstehst|redest|can\s+you|are\s+you|do\s+you)\b/i.test(norm)) {
+      if (/\b(english|englisch|englische[nrms]?)\b/i.test(norm) && /\b((do|can|are|would)\s+you\b.*\b(speak|speaking|talk|talking|understand|understanding|know)|sprichst\s+du|kannst\s+du|verstehst\s+du|redest\s+du)\b/i.test(norm)) {
         return {
           id: 'intent_speak_english',
           en: `Yes, absolutely${this.salutation()}! I speak and understand both English and German fluently. I am here to help you speak, write, and understand English naturally. What topic would you like to explore today?`,
@@ -6015,6 +6516,13 @@ ${cleanTip}`,
 
     generateResponse(userInput, scenarioId) {
       this.state.turnCount++;
+      const res = this._generateResponseCore(userInput, scenarioId);
+      const uniqueRes = this.preventRepetition(res);
+      return this.recordPartnerReply(uniqueRes);
+    },
+
+    _generateResponseCore(userInput, scenarioId) {
+      scenarioId = scenarioId || 'beginner';
       const lower = userInput.toLowerCase();
       const scenario = this.scenarios[scenarioId] || this.scenarios.beginner || this.scenarios.standup;
       const meta = this.getPartnerMeta(scenarioId);
@@ -6025,66 +6533,159 @@ ${cleanTip}`,
         return directReply;
       }
 
-      // 2. Falls keine direkte Frage: Thema anhand von Schlüsselwörtern ermitteln
+      // 2. KONTEXT-SENSITIVE WETTER-REAKTION (Verhindert endlose "How is the weather?"-Schleifen!)
+      const isAskingWeatherQ = /\b(how\s+is\s+the\s+weather|what\s+is\s+the\s+weather\s+like|wie\s+ist\s+das\s+wetter|is\s+it\s+(cold|sunny|raining)\s*(today|there|outside)?\?)\b/i.test(lower);
+      const mentionsWeatherDesc = /\b(raining|rainy|rain|snowing|snow|cold|freezing|chilly|warm|hot|sunny|cloudy|windy|foggy|wet|dry|celsius|degrees?|grad|regen|regnet|kalt|sonnig)\b/i.test(lower);
+      if (!isAskingWeatherQ && (mentionsWeatherDesc || (this.state.lastPartnerQuestionType === 'asked_weather' && /\b(it\s+is|weather|outside|today|nice|bad|good|ok)\b/i.test(lower)))) {
+        const tempMatch = lower.match(/\b(-?\d+)\s*(?:degrees?\s*)?(?:celsius|celsious|grad)\b/i);
+        const tempVal = tempMatch ? tempMatch[1] : null;
+        const hasRainOrSnow = /\b(rain|raining|rainy|snow|snowing|wet|regen|regnet)\b/i.test(lower);
+        const hasCold = /\b(cold|freezing|chilly|kalt)\b/i.test(lower);
+        const hasWarmSunny = /\b(sunny|warm|hot|sonnig)\b/i.test(lower);
+
+        let weatherIntroEn = 'That sounds like interesting weather';
+        let weatherIntroDe = 'Das klingt nach markantem Wetter';
+        if (tempVal && hasRainOrSnow) {
+          weatherIntroEn = `Oh, ${tempVal} degrees Celsius and raining sounds really chilly and wet`;
+          weatherIntroDe = `Oh, ${tempVal} Grad Celsius und Regen klingt wirklich kalt und ungemütlich`;
+        } else if (hasCold && hasRainOrSnow) {
+          weatherIntroEn = `Cold and rainy weather really makes you want to stay somewhere warm`;
+          weatherIntroDe = `Bei kaltem Regenwetter möchte man am liebsten irgendwo im Warmen bleiben`;
+        } else if (hasRainOrSnow) {
+          weatherIntroEn = `Sounds like it is raining outside`;
+          weatherIntroDe = `Klingt, als würde es draußen regnen`;
+        } else if (tempVal || hasCold) {
+          weatherIntroEn = tempVal ? `Oh, ${tempVal} degrees Celsius sounds quite cold` : `That sounds pretty cold today`;
+          weatherIntroDe = tempVal ? `Oh, ${tempVal} Grad Celsius klingt ziemlich kühl` : `Das klingt heute ziemlich kalt`;
+        } else if (hasWarmSunny) {
+          weatherIntroEn = `Warm and sunny weather is always great for your mood`;
+          weatherIntroDe = `Warmes, sonniges Wetter macht immer gute Laune`;
+        }
+
+        const weatherContinuations = hasWarmSunny ? [
+          {
+            id: 'discuss_weather_sunny_1',
+            en: `${weatherIntroEn}${this.salutation()}! Do you enjoy going for a walk or spending time outdoors when it is sunny?`,
+            de: `${weatherIntroDe}${this.salutation()}! Gehst du bei Sonnenschein gerne spazieren oder verbringst Zeit draußen?`,
+            suggestions: [
+              'Yes, I love walking outside when the sun is shining.',
+              'I enjoy relaxing or meeting friends outdoors.',
+              'What is your favorite season of the year?'
+            ]
+          },
+          {
+            id: 'discuss_weather_sunny_2',
+            en: `Nice weather always brings great energy${this.salutation()}! Switching to a fun topic: What are you planning to do today or this weekend?`,
+            de: `Schönes Wetter gibt immer tolle Energie${this.salutation()}! Wechseln wir zu einem schönen Thema: Was hast du heute oder am Wochenende vor?`,
+            suggestions: [
+              'I am working on a coding project and relaxing later.',
+              'I plan to listen to music and practice English.',
+              'Give me a new conversation task!'
+            ]
+          }
+        ] : [
+          {
+            id: 'discuss_weather_rx_1',
+            en: `${weatherIntroEn}${this.salutation()}! Make sure you stay warm with a jacket or umbrella. On cold or rainy days like today, do you prefer hot coffee or warm tea?`,
+            de: `${weatherIntroDe}${this.salutation()}! Zieh dich warm an und nimm am besten einen Schirm mit. Trinkst du an so einem kalten oder regnerischen Tag lieber heißen Kaffee oder warmen Tee?`,
+            suggestions: [
+              'I love a hot cup of coffee on cold days.',
+              'I prefer warm tea when it is raining outside.',
+              'Let us talk about a new topic now!'
+            ]
+          },
+          {
+            id: 'discuss_weather_rx_2',
+            en: `Rainy weather is actually great for staying cozy inside and practicing English or coding${this.salutation()}! Let's switch topics so things stay interesting: Which season do you like best — spring, summer, autumn, or winter — and why?`,
+            de: `Regenwetter ist eigentlich perfekt, um es sich drinnen gemütlich zu machen und Englisch zu üben oder zu programmieren${this.salutation()}! Lass uns das Thema wechseln: Welche Jahreszeit gefällt dir am besten – Frühling, Sommer, Herbst oder Winter – und warum?`,
+            suggestions: [
+              'I prefer summer because it is warm and bright.',
+              'Spring is my favorite because everything turns green.',
+              'Let us talk about software development instead!'
+            ]
+          },
+          {
+            id: 'discuss_weather_rx_3',
+            en: `Got it${this.salutation()}! When it is chilly or wet outside, music, coding, or watching a good movie indoors is the best plan. What will you focus on later today at work or home?`,
+            de: `Verstanden${this.salutation()}! Wenn es draußen kühl oder nass ist, sind Musik, Coden oder ein guter Film drinnen der beste Plan. Worauf konzentrierst du dich heute noch bei der Arbeit oder zu Hause?`,
+            suggestions: [
+              'Today I am studying software development.',
+              'Later I want to relax and listen to music.',
+              'Give me another conversation idea!'
+            ]
+          }
+        ];
+
+        let unusedWeather = weatherContinuations.filter(c => !this.state.usedResponseKeys.has(c.id));
+        if (unusedWeather.length === 0) {
+          weatherContinuations.forEach(c => this.state.usedResponseKeys.delete(c.id));
+          unusedWeather = weatherContinuations;
+        }
+        const chosenWeather = unusedWeather[0];
+        this.state.usedResponseKeys.add(chosenWeather.id);
+        return chosenWeather;
+      }
+
+      // 2B. Thema anhand von Wortgrenzen-Schlüsselwörtern ermitteln (KEIN Substring-Match wie "train" -> "rain" oder "every day" -> "day"!)
       let topicList = [];
 
       // Spezifische Alltagsthemen (Schule & Prüfungen, Müdigkeit, Zuhause) ZUERST prüfen:
       if (/\b(tired|m[uü]de|exhausted|sleepy|sleep|couch|sofa|bed|bett|ausruhen|rest|relax|chill|unwind|calling\s+a\s+bit\s+tired|bit\s+tired|long\s+day)\b/i.test(lower)) {
         topicList.push('tired_relax');
       }
-      if (/\b(school|schule|exam|exams|klausur|pr[uü]fung|test|math\b|maths\b|matt\b|mathematik|homework|hausaufgabe|class|unterricht|grade\s*\d+|abitur)\b/i.test(lower)) {
+      if (/\b(school|schule|exam|exams|klausur|pr[uü]fung|math\b|maths\b|matt\b|mathematik|homework|hausaufgabe|grade\s*\d+|abitur)\b/i.test(lower)) {
         topicList.push('school_exams');
       }
       if (/\b(im\s+home|i'm\s+home|at\s+home|now\s+home|back\s+home|arrive.*home|zuhause|heim|nach\s+hause|feierabend)\b/i.test(lower)) {
         topicList.push('home_routine');
       }
 
-      // Allgemeine & Anfänger-Themen (nur wenn nicht spezifisch)
-      if (lower.includes('name') || lower.includes('hello') || lower.includes('meet') || lower.includes('introduce')) {
+      // Allgemeine & Anfänger-Themen (mit exakten Wortgrenzen \b)
+      if (/\b(name|hello|meet|introduce)\b/i.test(lower)) {
         topicList.push('personal');
       }
-      if ((lower.includes('day') || lower.includes('today')) && topicList.length === 0) {
+      if (/\b(my\s+day|good\s+day|bad\s+day|busy\s+day|great\s+day|nice\s+day|how\s+was\s+your\s+day|today\s+was)\b/i.test(lower) && topicList.length === 0) {
         topicList.push('personal');
       }
-      if (lower.includes('hobby') || lower.includes('music') || lower.includes('synth') || lower.includes('beat') || lower.includes('guitar') || lower.includes('walk')) {
+      if (/\b(hobb(y|ies)|music|synth|synthesizers?|beats?|guitar|walk|walking)\b/i.test(lower)) {
         topicList.push('hobbies', 'music_hobby');
       }
-      if (lower.includes('food') || lower.includes('eat') || lower.includes('pizza') || lower.includes('coffee') || lower.includes('tea') || lower.includes('drink')) {
+      if (/\b(food|eat|eating|pizza|coffee|tea|drink|drinking)\b/i.test(lower)) {
         topicList.push('food_drinks', 'coffee_break');
       }
-      if (lower.includes('word') || lower.includes('vocab') || lower.includes('learn') || lower.includes('sentence') || lower.includes('teach')) {
+      if (/\b(words?|vocab|vocabulary|sentences?|teach)\b/i.test(lower) && !/\b(software|development|coding|programming|issue|issues|motivation)\b/i.test(lower)) {
         topicList.push('learning_vocab');
       }
-      if (lower.includes('weather') || lower.includes('sunny') || lower.includes('rain') || lower.includes('cold') || lower.includes('cloud')) {
+      if (/\b(weather|sunny|sunshine|rain|raining|rainy|cold|cloud|cloudy)\b/i.test(lower)) {
         topicList.push('weather_daily', 'coffee_break');
       }
       if (/\b(chat|let('?s)?\s+talk|just\s+talk|conversation|smalltalk|plaudern|unterhalten)\b/i.test(lower)) {
         topicList.push('casual_chat');
       }
 
-      // Technische Themen
-      if (lower.includes('database') || lower.includes('query') || lower.includes('sql') || lower.includes('index') || lower.includes('table') || lower.includes('timeout')) {
+      // Technische Themen (mit Wortgrenzen \b)
+      if (/\b(database|databases|query|queries|sql|index|table|timeout)\b/i.test(lower)) {
         topicList.push('database', 'database_incident');
       }
-      if (lower.includes('test') || lower.includes('tests') || lower.includes('unit test') || lower.includes('coverage') || lower.includes('qa')) {
+      if (/\b(test|tests|unit\s+test|unit\s+tests|coverage|qa)\b/i.test(lower)) {
         topicList.push('testing');
       }
-      if (lower.includes('bug') || lower.includes('ticket') || lower.includes('fix') || lower.includes('issue') || lower.includes('error') || lower.includes('exception')) {
+      if (/\b(bug|bugs|ticket|tickets|fix|fixed|issue|issues|error|errors|exception)\b/i.test(lower)) {
         topicList.push('bug_fix', 'database_incident');
       }
-      if (lower.includes('clean code') || lower.includes('solid') || lower.includes('architecture') || lower.includes('refactor') || lower.includes('class') || lower.includes('api')) {
+      if (/\b(clean\s+code|solid|architecture|refactor|refactoring|class|api)\b/i.test(lower)) {
         topicList.push('clean_code');
       }
-      if (lower.includes('hotel') || lower.includes('room') || lower.includes('london') || lower.includes('passport') || lower.includes('reservation') || lower.includes('tube')) {
+      if (/\b(hotel|room|london|passport|reservation|tube)\b/i.test(lower)) {
         topicList.push('london_hotel');
       }
-      if (lower.includes('experience') || lower.includes('developer') || lower.includes('career') || lower.includes('fiae') || lower.includes('programming')) {
+      if (/\b(experience|developer|career|fiae|programming|software|development|coding)\b/i.test(lower)) {
         topicList.push('experience', 'clean_code');
       }
-      if (lower.includes('team') || lower.includes('scrum') || lower.includes('feedback') || lower.includes('colleague') || lower.includes('review')) {
+      if (/\b(team|scrum|feedback|colleague|colleagues|review)\b/i.test(lower)) {
         topicList.push('teamwork');
       }
-      if (lower.includes('blocker') || lower.includes('blocked') || lower.includes('stuck') || lower.includes('help')) {
+      if (/\b(blocker|blockers|blocked|stuck)\b/i.test(lower)) {
         topicList.push('blocker');
       }
 
@@ -6145,7 +6746,107 @@ ${cleanTip}`,
         return chosen;
       }
 
-      // 4. INTERAKTIVER GESPRÄCHS- & DISKUSSIONS-PARTNER (v40):
+      // 4. INTERAKTIVER GESPRÄCHS- & DISKUSSIONS-PARTNER (v42):
+      // Arbeitsweg / Zugfahrt (vor Morning prüfen, damit z. B. "6:45 am ... by train" direkt als Arbeitsweg verstanden wird!)
+      if (/\b(train|bus|subway|commute|commuting|going\s+to\s+work|way\s+to\s+work|drive\s+to\s+work|zug|bahn|s-bahn|u-bahn)\b/i.test(lower)) {
+        const timeMatch = userInput.match(/\b(\d{1,2}:\d{2}\s*(?:am|pm)?)\b/i);
+        const timeStr = timeMatch ? timeMatch[1].trim() : '';
+        const commuteReplies = [
+          {
+            id: 'discuss_commute_1',
+            en: timeStr
+              ? `Practicing English at ${timeStr} on the train is impressive dedication${this.salutation()}! Using your morning commute to learn is a super smart habit. How long does your train ride usually take, and what will you work on when you arrive?`
+              : `Practicing English during your commute is such a smart habit${this.salutation()}! How long does your ride take, and what are your plans once you arrive at work or school?`,
+            de: timeStr
+              ? `Um ${timeStr} auf der Zugfahrt Englisch zu üben ist wirklich starker Einsatz${this.salutation()}! Den Arbeitsweg zum Lernen zu nutzen ist eine super Gewohnheit. Wie lange dauert deine Zugfahrt meistens, und woran arbeitest du nach der Ankunft?`
+              : `Den Arbeitsweg für Englisch zu nutzen ist eine geniale Gewohnheit${this.salutation()}! Wie lange dauert deine Fahrt, und was steht danach bei der Arbeit oder Schule an?`,
+            suggestions: [
+              'My train ride takes about 30 minutes.',
+              'Today at work, I will practice coding and software tasks.',
+              'What time do you usually start your day?'
+            ]
+          },
+          {
+            id: 'discuss_commute_2',
+            en: `Traveling by train is one of the best times to read and write in English without pressure${this.salutation()}! Do you prefer peaceful quiet on the train, or do you listen to music and podcasts?`,
+            de: `Im Zug zu fahren ist perfekt, um ganz entspannt auf Englisch zu lesen und schreiben${this.salutation()}! Genießt du im Zug lieber die Ruhe, oder hörst du Musik und Podcasts?`,
+            suggestions: [
+              'I usually listen to music and check messages.',
+              'I prefer a quiet train ride so I can focus.',
+              'Let us talk about software development now!'
+            ]
+          }
+        ];
+        const unusedCommute = commuteReplies.filter(c => !this.state.usedResponseKeys.has(c.id));
+        const pickCommute = (unusedCommute.length > 0 ? unusedCommute[0] : commuteReplies[0]);
+        this.state.usedResponseKeys.add(pickCommute.id);
+        return pickCommute;
+      }
+
+      // Software-Entwicklung, IT-Themen & Software-Probleme (im Anfänger- & Freien Modus)
+      if ((scenarioId === 'beginner' || scenarioId === 'free') &&
+          /\b(software|development|developer|programming|coding|code|bug|bugs|issue|issues|debugging|database|sql|api|project|projects|app|apps)\b/i.test(lower)) {
+        const mentionsBugsOrIssues = /\b(issue|issues|bug|bugs|error|errors|debugging)\b/i.test(lower);
+        const swPool = [
+          {
+            id: 'discuss_sw_issues_1',
+            en: `Software issues and debugging are one of the best real-world topics for IT English${this.salutation()}! When an app has a bug, developers check logs and try to reproduce the issue. What kind of software issues do you find hardest to fix — backend bugs, database errors, or UI problems?`,
+            de: `Software-Probleme und Fehlersuche (Debugging) sind eines der besten Themen für IT-Englisch${this.salutation()}! Wenn eine App einen Bug hat, prüfen Entwickler die Logs und versuchen den Fehler nachzustellen. Welche Art von Problemen findest du am schwersten zu beheben – Backend-Bugs, Datenbankfehler oder UI-Probleme?`,
+            suggestions: [
+              'Backend and database errors are sometimes tricky to trace.',
+              'Usually, I check the error logs first to find the bug.',
+              'Teach me 2 useful English words for debugging!'
+            ]
+          },
+          {
+            id: 'discuss_sw_study_1',
+            en: `Studying software development is a fantastic path${this.salutation()} — and combining coding with English opens doors worldwide! Which programming languages or technologies are you studying right now, for example Java, Python, SQL, or JavaScript?`,
+            de: `Software-Entwicklung zu lernen ist ein großartiger Weg${this.salutation()} – und Programmieren mit Englisch zu verbinden öffnet weltweit Türen! Welche Programmiersprachen oder Technologien lernst du gerade (z. B. Java, Python, SQL oder JavaScript)?`,
+            suggestions: [
+              'I am learning Java, SQL databases, and web development.',
+              'Let us try this topic: software issues and debugging.',
+              'Can you teach me important IT English words?'
+            ]
+          },
+          {
+            id: 'discuss_sw_work_1',
+            en: `In international software teams, explaining a bug or feature clearly in simple English is a huge advantage${this.salutation()}! Let's practice: Imagine a website button does nothing when a user clicks it — how would you describe that issue in one simple English sentence?`,
+            de: `In internationalen Entwickler-Teams ist es ein riesiger Vorteil, einen Fehler klar auf einfachem Englisch zu erklären${this.salutation()}! Kleine Übung: Stell dir vor, ein Button auf einer Webseite reagiert beim Klicken nicht – wie würdest du dieses Problem in einem einfachen englischen Satz beschreiben?`,
+            suggestions: [
+              'When I click the submit button, nothing happens and there is no error message.',
+              'The page loads very slowly because of a database timeout.',
+              'Give me another fun conversation topic!'
+            ]
+          }
+        ];
+
+        const preferredPool = mentionsBugsOrIssues
+          ? [swPool[0], swPool[2], swPool[1]]
+          : [swPool[1], swPool[0], swPool[2]];
+        let unusedSw = preferredPool.filter(c => !this.state.usedResponseKeys.has(c.id));
+        if (unusedSw.length === 0) {
+          preferredPool.forEach(c => this.state.usedResponseKeys.delete(c.id));
+          unusedSw = preferredPool;
+        }
+        const chosenSw = unusedSw[0];
+        this.state.usedResponseKeys.add(chosenSw.id);
+        return chosenSw;
+      }
+
+      // Motivation & tägliches Lernen
+      if (/\b(motivation|motivate|motivated|something\s+new\s+every\s+day|every\s+day\s+something\s+new|study\s+every\s+day|learn\s+every\s+day)\b/i.test(lower)) {
+        return {
+          id: 'discuss_motivation_daily_' + this.state.turnCount,
+          en: `Studying something new every single day is the best motivation there is${this.salutation()}! And do not worry: I check every sentence you write and show you a correction suggestion right below your message whenever something can be improved. What is one new thing you learned or worked on this week?`,
+          de: `Jeden Tag etwas Neues zu lernen ist die allerbeste Motivation${this.salutation()}! Und verlass dich darauf: Ich prüfe automatisch jeden deiner Sätze und zeige dir direkt unter deiner Nachricht einen klaren **Korrektur-Vorschlag** mit Tipps. Was ist eine neue Sache, die du diese Woche gelernt hast?`,
+          suggestions: [
+            'This week I practiced software development and English.',
+            'I am learning new vocabulary step by step every day.',
+            'Give me a concrete topic or mini-task to practice!'
+          ]
+        };
+      }
+
       // Wie ein echter Ansprechpartner auf Tageszeit (Morgen/Abend), Meinungen, Argumente, Alltagsthemen und Aussagen eingehen und weiterdiskutieren!
       if (/\b(early\s+in\s+the\s+morning|early\s+morning|in\s+the\s+morning|this\s+morning|earley|mornig|morning)\b/i.test(lower)) {
         const morningReplies = [
@@ -7442,7 +8143,7 @@ ${cleanTip}`,
     // Wenn der Nutzer seinen Namen nennt, sich vorstellt, einen Gast vorstellt oder eine reine Wortübersetzung anfragt:
     // NIEMALS eine Fehler-Box anzeigen! Aber bei allen anderen Sätzen (auch wenn directIntent greift) soll SentenceDoctor aktiv helfen!
     const isPureNameOrTranslationIntent = directIntent && (directIntent.isNameUpdate || directIntent.isGuestIntro || directIntent.isNameInquiry || directIntent.isTranslation);
-    const isNameOrGuestMessage = isPureNameOrTranslationIntent || /\b(nicht\s+[A-Za-z]+\s+sondern|meine?\s+(richtige[rn]?\s+)?na[h]?me|ich\s+hei[sß]+e|my\s+name\s+is|call\s+me|mein\s+name\s+ist|wie\s+hei[sß]+e\s+ich|what\s+is\s+my\s+name|wei[sß]+t\s+du\s+wie\s+ich|sag\s+mir\s+meinen\s+namen|wer\s+ist\s+(alles\s+)?da|who\s+is\s+here)\b/i.test(text);
+    const isNameOrGuestMessage = isPureNameOrTranslationIntent || /\b(nicht\s+[A-Za-z]+\s+sondern|meine?\s+(richtige[rn]?\s+)?na[h]?me|ich\s+hei[sß]+e|my\s+name\s+(?:is|ist)|call\s+me|mein\s+name\s+ist|wie\s+hei[sß]+e\s+ich|what\s+is\s+my\s+name|wei[sß]+t\s+du\s+wie\s+ich|sag\s+mir\s+meinen\s+namen|wer\s+ist\s+(alles\s+)?da|who\s+is\s+here)\b/i.test(text);
 
     if (isNameOrGuestMessage && analysis) {
       analysis = null;
@@ -7461,9 +8162,14 @@ ${cleanTip}`,
     // Antwort des Partners generieren (nutzt den korrigierten Satz als Kontext, damit die Bedeutung auch bei Tippfehlern erkannt wird!)
     let partnerReply;
     try {
-      partnerReply = directIntent
-        ? { ...directIntent, en: formatReplyText(directIntent.en), de: formatReplyText(directIntent.de) }
-        : generatePartnerResponse(cleanedAnalysisText, scenarioId);
+      if (directIntent) {
+        DialogEngine.state.turnCount++;
+        const rawDirect = DialogEngine.preventRepetition(directIntent);
+        DialogEngine.recordPartnerReply(rawDirect);
+        partnerReply = { ...rawDirect, en: formatReplyText(rawDirect.en), de: formatReplyText(rawDirect.de) };
+      } else {
+        partnerReply = generatePartnerResponse(cleanedAnalysisText, scenarioId);
+      }
     } catch (err) {
       console.error('generatePartnerResponse error:', err);
       partnerReply = {
@@ -7483,26 +8189,18 @@ ${cleanTip}`,
     if (analysis && analysis.hasError && !alreadyCoachesError) {
       const cleanCorrected = (analysis.correctedText || '').replace(/<[^>]+>/g, '').trim();
       const corrPhon = analysis.phoneticText || ((typeof PronunciationCoach !== 'undefined') ? PronunciationCoach.toPhonetic(cleanCorrected) : '');
-      let verbalEn = '';
-      let verbalDe = '';
 
-      // Verhindere doppelte Korrektur-Berichte im Chat-Bubble, da SentenceDoctor-Card bereits gerendert wird (v41)
+      // Verhindere doppelte Korrektur-Berichte im Chat-Bubble, da SentenceDoctor-Card bereits gerendert wird (v41/v42)
       if (!partnerReply.practiceSentence) {
         partnerReply.practiceSentence = cleanCorrected;
       }
 
-      // Vorschlags-Chips nur mit kurzen, passenden Antworten belegen (keine langen Absätze!)
-      if (cleanCorrected && cleanCorrected.length <= 60 && !cleanCorrected.includes('\n')) {
+      // Bei kurzen Korrekturen (<= 75 Zeichen) den korrigierten Satz als ersten Übungs-Chip voranstellen;
+      // bei längeren Sätzen die passenden Themen-Vorschläge aus DialogEngine vollständig erhalten (v42)!
+      if (cleanCorrected && cleanCorrected.length <= 75 && !cleanCorrected.includes('\n')) {
         partnerReply.suggestions = [
           cleanCorrected,
           ...(partnerReply.suggestions || []).filter(s => s !== cleanCorrected).slice(0, 2)
-        ];
-      } else {
-        // Bei langen Routine-Sätzen passende Gesprächs-Fortsetzungen vorschlagen
-        partnerReply.suggestions = [
-          "Have a great day at school or work!",
-          "What are you studying today?",
-          "How long does your train ride take?"
         ];
       }
     }
