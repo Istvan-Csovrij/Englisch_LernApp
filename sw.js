@@ -1,11 +1,12 @@
-// Service Worker: Offline-Support für Englisch-LernApp (v42 - Conversation Loop Fixes, Composable SentenceDoctor & Contextual Phonetics)
-const CACHE_NAME = 'english-master-cache-v42';
+// Service Worker: Offline-Support für Englisch-LernApp (v43 - Local Chat Persistence & Firebase Cloud Sync)
+const CACHE_NAME = 'english-master-cache-v43';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './data.js',
+  './firebase-sync.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -53,11 +54,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Network-First with safe fallback and ignoreSearch: true
+// Fetch: Network-First with safe fallback and ignoreSearch: true (never intercept cross-origin Firebase/Google calls)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(event.request)

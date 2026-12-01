@@ -350,6 +350,7 @@ function initApp() {
     try {
       localStorage.setItem('fiae_selected_avatar', avatarId);
     } catch (e) {}
+    if (!isApplyingRemoteSync) saveProfileToCloud();
   }
   function getEconomicsGrade() {
     try {
@@ -366,6 +367,7 @@ function initApp() {
     updateEconomicsGradePills();
     updateHeaderPartnerCard();
     resetDialogScenario('economics');
+    if (!isApplyingRemoteSync) saveProfileToCloud();
     const label = grade === '11' ? '📘 Klasse 11 (Grundlagen)' : (grade === '12' ? '📙 Klasse 12 (Freihandel & Zölle)' : '🎓 Klasse 13 & Abitur');
     showToast(`🎓 Gymnasiale Stufe aktiv: ${label}`);
   }
@@ -757,6 +759,7 @@ function initApp() {
     activeVoiceProfileId = order[nextIdx];
     localStorage.setItem('englapp_voice_profile', activeVoiceProfileId);
     updateVoiceBadgeUI();
+    if (!isApplyingRemoteSync) saveProfileToCloud();
     const p = getActiveVoiceProfile();
     showToast(`Stimme umgestellt auf: ${p.name}`);
     testCurrentVoice();
@@ -943,6 +946,7 @@ function initApp() {
     dialogMicLang = (dialogMicLang === 'de-DE') ? 'en-US' : 'de-DE';
     localStorage.setItem('fiae_dialog_mic_lang', dialogMicLang);
     updateDialogMicLangUI();
+    if (!isApplyingRemoteSync) saveProfileToCloud();
     if (isRecording && activeMicTarget === 'dialogChat') {
       try { recognition.stop(); } catch (e) {}
     }
@@ -1340,6 +1344,7 @@ function initApp() {
         masteredCards.push(card.id);
         localStorage.setItem('fiae_mastered_cards', JSON.stringify(masteredCards));
         updateStatsBadges();
+        if (!isApplyingRemoteSync) saveProfileToCloud();
       }
     } else {
       cardFb.className = 'card-pronounce-feedback wrong';
@@ -1354,6 +1359,7 @@ function initApp() {
     userXP += points;
     localStorage.setItem('fiae_user_xp', userXP);
     updateStatsBadges();
+    if (!isApplyingRemoteSync) saveProfileToCloud();
   }
 
   function updateStatsBadges() {
@@ -1583,6 +1589,7 @@ function initApp() {
       addXP(10);
       playSound('success');
       showToast('🎉 Vokabel gemeistert! +10 XP');
+      if (!isApplyingRemoteSync) saveProfileToCloud();
     } else {
       showToast('Bereits gemeistert!');
     }
@@ -1600,6 +1607,7 @@ function initApp() {
     currentCardIndex = (currentCardIndex + 1) % filteredVocab.length;
     renderCurrentCard();
     updateStatsBadges();
+    if (!isApplyingRemoteSync) saveProfileToCloud();
   });
 
   // --- SPEECH TRAINER & COACH LOGIC WITH SKIP ---
@@ -1991,6 +1999,7 @@ function initApp() {
       renderCurrentCard();
       renderGlossary();
       showToast('Lernstand zurückgesetzt');
+      if (!isApplyingRemoteSync) saveProfileToCloud({ immediate: true });
     }
   });
 
@@ -2075,6 +2084,7 @@ function initApp() {
     }
   })();
   let currentScenarioId = 'beginner';
+  let isApplyingRemoteSync = false;
 
   // SYSTEM-BEFEHLE, BUTTON-TEXTE & VOKABELN, DIE NIEMALS ALS BENUTZERNAME GESPEICHERT WERDEN DÜRFEN (v41)
   const SYSTEM_NAME_BLACKLIST = new Set([
@@ -2128,6 +2138,7 @@ function initApp() {
       localStorage.removeItem('fiae_user_name');
     }
     updateUserNameUI();
+    if (!isApplyingRemoteSync) saveProfileToCloud();
   }
 
   function updateUserNameUI() {
@@ -2138,8 +2149,380 @@ function initApp() {
     }
   }
   let dialogHistories = {};
+  let dialogEngineStates = {};
+  let dialogUpdatedAtMap = {};
   let activeGuests = [];
   let dialogInitialized = false;
+
+  // --- LOKALE CHAT-PERSISTENZ & CLOUD-SYNC BRIDGE (v43) ---
+  const VALID_SCENARIO_IDS = new Set([
+    'beginner', 'free', 'standup', 'interview', 'support',
+    'architecture', 'smalltalk', 'travel', 'economics', 'quiz'
+  ]);
+  const DIALOG_HISTORIES_STORAGE_KEY = 'fiae_dialog_histories_v1';
+  const DIALOG_ENGINE_STATES_STORAGE_KEY = 'fiae_dialog_engine_states_v1';
+  const DIALOG_UPDATED_AT_STORAGE_KEY = 'fiae_dialog_updated_at_v1';
+  const CURRENT_SCENARIO_STORAGE_KEY = 'fiae_current_scenario_id';
+  const PROFILE_UPDATED_AT_STORAGE_KEY = 'fiae_profile_updated_at';
+  let profileUpdatedAt = (function() {
+    try {
+      return parseInt(localStorage.getItem(PROFILE_UPDATED_AT_STORAGE_KEY) || '0', 10) || 0;
+    } catch (e) {
+      return 0;
+    }
+  })();
+
+  function touchProfileUpdatedAt(ts) {
+    profileUpdatedAt = Math.max(0, Math.floor(Number(ts) || Date.now()));
+    try {
+      localStorage.setItem(PROFILE_UPDATED_AT_STORAGE_KEY, String(profileUpdatedAt));
+    } catch (e) {}
+  }
+
+  function safeParseJsonStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function captureDialogEngineState(scenarioId) {
+    const sid = scenarioId || currentScenarioId;
+    if (!sid || !VALID_SCENARIO_IDS.has(sid) || typeof DialogEngine === 'undefined') return null;
+    const snap = {
+      turnCount: Math.max(0, Number(DialogEngine.state.turnCount) || 0),
+      lastPartnerReplyId: DialogEngine.state.lastPartnerReplyId || null,
+      lastPartnerEn: DialogEngine.state.lastPartnerEn || '',
+      lastPartnerQuestionType: DialogEngine.state.lastPartnerQuestionType || null,
+      topicSuggestionIndex: Math.max(0, Number(DialogEngine.state.topicSuggestionIndex) || 0),
+      usedResponseKeys: Array.from(DialogEngine.state.usedResponseKeys || [])
+    };
+    dialogEngineStates[sid] = snap;
+    return snap;
+  }
+
+  function applyDialogEngineState(scenarioId) {
+    const sid = scenarioId || currentScenarioId;
+    if (!sid || typeof DialogEngine === 'undefined') return;
+    const saved = dialogEngineStates[sid];
+    DialogEngine.state.currentScenario = sid;
+    if (saved && typeof saved === 'object') {
+      DialogEngine.state.turnCount = Math.max(0, Number(saved.turnCount) || 0);
+      DialogEngine.state.lastPartnerReplyId = saved.lastPartnerReplyId || null;
+      DialogEngine.state.lastPartnerEn = saved.lastPartnerEn || '';
+      DialogEngine.state.lastPartnerQuestionType = saved.lastPartnerQuestionType || null;
+      DialogEngine.state.topicSuggestionIndex = Math.max(0, Number(saved.topicSuggestionIndex) || 0);
+      DialogEngine.state.usedResponseKeys = new Set(Array.isArray(saved.usedResponseKeys) ? saved.usedResponseKeys : []);
+    } else {
+      DialogEngine.reset(sid);
+    }
+  }
+
+  function persistAllDialogStorage() {
+    try {
+      localStorage.setItem(DIALOG_HISTORIES_STORAGE_KEY, JSON.stringify(dialogHistories));
+      localStorage.setItem(DIALOG_ENGINE_STATES_STORAGE_KEY, JSON.stringify(dialogEngineStates));
+      localStorage.setItem(DIALOG_UPDATED_AT_STORAGE_KEY, JSON.stringify(dialogUpdatedAtMap));
+      localStorage.setItem(CURRENT_SCENARIO_STORAGE_KEY, currentScenarioId);
+    } catch (e) {
+      console.warn('Could not persist dialog state locally:', e);
+    }
+  }
+
+  function loadLocalDialogState() {
+    const storedHistories = safeParseJsonStorage(DIALOG_HISTORIES_STORAGE_KEY, {});
+    const storedStates = safeParseJsonStorage(DIALOG_ENGINE_STATES_STORAGE_KEY, {});
+    const storedTimes = safeParseJsonStorage(DIALOG_UPDATED_AT_STORAGE_KEY, {});
+
+    dialogHistories = {};
+    dialogEngineStates = {};
+    dialogUpdatedAtMap = {};
+
+    Object.keys(storedHistories).forEach((sid) => {
+      if (VALID_SCENARIO_IDS.has(sid) && Array.isArray(storedHistories[sid])) {
+        dialogHistories[sid] = storedHistories[sid].slice(-120);
+      }
+    });
+    Object.keys(storedStates).forEach((sid) => {
+      if (VALID_SCENARIO_IDS.has(sid) && storedStates[sid] && typeof storedStates[sid] === 'object') {
+        dialogEngineStates[sid] = storedStates[sid];
+      }
+    });
+    Object.keys(storedTimes).forEach((sid) => {
+      if (VALID_SCENARIO_IDS.has(sid)) {
+        dialogUpdatedAtMap[sid] = Math.max(0, Number(storedTimes[sid]) || 0);
+      }
+    });
+
+    try {
+      const savedSid = localStorage.getItem(CURRENT_SCENARIO_STORAGE_KEY);
+      if (savedSid && VALID_SCENARIO_IDS.has(savedSid)) {
+        currentScenarioId = savedSid;
+      }
+    } catch (e) {}
+  }
+
+  function saveLocalDialogState(scenarioId, opts = {}) {
+    const sid = scenarioId || currentScenarioId;
+    if (!sid || !VALID_SCENARIO_IDS.has(sid)) return;
+    const syncCloud = opts.syncCloud !== false;
+    const immediate = Boolean(opts.immediate);
+
+    if (Array.isArray(dialogHistories[sid]) && dialogHistories[sid].length > 120) {
+      dialogHistories[sid] = dialogHistories[sid].slice(-120);
+    }
+    if (sid === currentScenarioId || !dialogEngineStates[sid]) {
+      captureDialogEngineState(sid);
+    }
+    dialogUpdatedAtMap[sid] = Date.now();
+    persistAllDialogStorage();
+
+    if (syncCloud && !isApplyingRemoteSync && window.CloudSync && window.CloudSync.isSignedIn()) {
+      window.CloudSync.saveDialog(sid, {
+        scenarioId: sid,
+        messages: dialogHistories[sid] || [],
+        engineState: dialogEngineStates[sid] || {},
+        updatedAt: dialogUpdatedAtMap[sid]
+      }, immediate);
+    }
+  }
+
+  function buildCurrentProfilePayload(tsOverride) {
+    return {
+      userName: getUserName(),
+      userXP: Math.max(0, Math.floor(Number(userXP) || 0)),
+      masteredCards: Array.isArray(masteredCards) ? [...masteredCards] : [],
+      currentScenarioId: VALID_SCENARIO_IDS.has(currentScenarioId) ? currentScenarioId : 'beginner',
+      selectedAvatar: getSelectedAvatarId(),
+      voiceProfile: activeVoiceProfileId || 'soft',
+      dialogMode: currentDialogMode === 'text' ? 'text' : 'voice',
+      dialogMicLang: dialogMicLang === 'de-DE' ? 'de-DE' : 'en-US',
+      economicsGrade: getEconomicsGrade(),
+      updatedAt: tsOverride || profileUpdatedAt || Date.now()
+    };
+  }
+
+  function saveProfileToCloud(opts = {}) {
+    if (isApplyingRemoteSync) return;
+    if (opts.touch !== false) touchProfileUpdatedAt();
+    if (window.CloudSync && window.CloudSync.isSignedIn()) {
+      window.CloudSync.saveProfile(buildCurrentProfilePayload(), Boolean(opts.immediate));
+    }
+  }
+
+  function buildFullCloudSnapshot() {
+    const dialogs = {};
+    Object.keys(dialogHistories).forEach((sid) => {
+      if (VALID_SCENARIO_IDS.has(sid) && Array.isArray(dialogHistories[sid])) {
+        if (sid === currentScenarioId) captureDialogEngineState(sid);
+        dialogs[sid] = {
+          scenarioId: sid,
+          messages: dialogHistories[sid].slice(-120),
+          engineState: dialogEngineStates[sid] || {},
+          updatedAt: dialogUpdatedAtMap[sid] || Date.now()
+        };
+      }
+    });
+    return {
+      profile: buildCurrentProfilePayload(profileUpdatedAt || Date.now()),
+      dialogs
+    };
+  }
+
+  function hasUserMessages(msgs) {
+    return Array.isArray(msgs) && msgs.some((m) => m && m.type === 'user');
+  }
+
+  function syncScenarioBarActiveUI(scenarioId) {
+    const scenarioBar = document.getElementById('scenarioBar');
+    if (scenarioBar) {
+      scenarioBar.querySelectorAll('.scenario-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.scenario === scenarioId);
+      });
+    }
+    const gradeBar = document.getElementById('economicsGradeBar');
+    if (gradeBar) {
+      gradeBar.style.display = (scenarioId === 'economics') ? 'flex' : 'none';
+      if (scenarioId === 'economics') updateEconomicsGradePills();
+    }
+  }
+
+  function handleRemoteSyncBatch(batch, meta = {}) {
+    if (!batch || typeof batch !== 'object') return;
+    const isInitial = Boolean(meta.isInitial);
+    const remoteProfile = batch.profile || null;
+    const remoteDialogs = (batch.dialogs && typeof batch.dialogs === 'object') ? batch.dialogs : null;
+
+    let shouldPushProfileBack = false;
+    const dialogsToPushBack = [];
+    let pulledAnyRemote = false;
+
+    isApplyingRemoteSync = true;
+    try {
+      // 1. Profil & Lernstand zusammenführen
+      if (!remoteProfile) {
+        if (getUserName() || userXP > 0 || masteredCards.length > 0) {
+          shouldPushProfileBack = true;
+        }
+      } else {
+        const remoteTs = Math.max(0, Number(remoteProfile.updatedAt) || 0);
+        const remoteIsNewer = !isInitial || (remoteTs >= profileUpdatedAt);
+
+        if (isInitial) {
+          const rXp = Math.max(0, Math.floor(Number(remoteProfile.userXP) || 0));
+          if (rXp > userXP) {
+            userXP = rXp;
+            localStorage.setItem('fiae_user_xp', userXP);
+            pulledAnyRemote = true;
+          } else if (userXP > rXp) {
+            shouldPushProfileBack = true;
+          }
+
+          const rCards = Array.isArray(remoteProfile.masteredCards) ? remoteProfile.masteredCards.map(String) : [];
+          const mergedSet = new Set([...masteredCards, ...rCards]);
+          if (mergedSet.size > masteredCards.length) {
+            masteredCards = Array.from(mergedSet);
+            localStorage.setItem('fiae_mastered_cards', JSON.stringify(masteredCards));
+            pulledAnyRemote = true;
+          }
+          if (mergedSet.size > rCards.length) {
+            shouldPushProfileBack = true;
+          }
+        } else if (remoteTs >= profileUpdatedAt) {
+          if (remoteProfile.userXP !== undefined) {
+            userXP = Math.max(0, Math.floor(Number(remoteProfile.userXP) || 0));
+            localStorage.setItem('fiae_user_xp', userXP);
+          }
+          if (Array.isArray(remoteProfile.masteredCards)) {
+            masteredCards = Array.from(new Set(remoteProfile.masteredCards.map(String)));
+            localStorage.setItem('fiae_mastered_cards', JSON.stringify(masteredCards));
+          }
+          pulledAnyRemote = true;
+        }
+
+        if (remoteProfile.userName && (!getUserName() || remoteIsNewer)) {
+          setUserName(remoteProfile.userName);
+          pulledAnyRemote = true;
+        } else if (getUserName() && !remoteProfile.userName) {
+          shouldPushProfileBack = true;
+        }
+
+        if (remoteIsNewer) {
+          if (remoteProfile.selectedAvatar) {
+            setSelectedAvatarId(remoteProfile.selectedAvatar);
+          }
+          if (remoteProfile.voiceProfile && VOICE_PROFILES[remoteProfile.voiceProfile]) {
+            activeVoiceProfileId = remoteProfile.voiceProfile;
+            localStorage.setItem('englapp_voice_profile', activeVoiceProfileId);
+          }
+          if (remoteProfile.dialogMode === 'voice' || remoteProfile.dialogMode === 'text') {
+            currentDialogMode = remoteProfile.dialogMode;
+            localStorage.setItem('fiae_dialog_mode', currentDialogMode);
+          }
+          if (remoteProfile.dialogMicLang === 'en-US' || remoteProfile.dialogMicLang === 'de-DE') {
+            dialogMicLang = remoteProfile.dialogMicLang;
+            localStorage.setItem('fiae_dialog_mic_lang', dialogMicLang);
+          }
+          if (remoteProfile.economicsGrade === '11' || remoteProfile.economicsGrade === '12' || remoteProfile.economicsGrade === '13') {
+            localStorage.setItem('fiae_economics_grade', remoteProfile.economicsGrade);
+          }
+          if (remoteProfile.currentScenarioId && VALID_SCENARIO_IDS.has(remoteProfile.currentScenarioId)) {
+            currentScenarioId = remoteProfile.currentScenarioId;
+            localStorage.setItem(CURRENT_SCENARIO_STORAGE_KEY, currentScenarioId);
+          }
+          if (remoteTs > profileUpdatedAt) {
+            touchProfileUpdatedAt(remoteTs);
+          }
+        } else {
+          shouldPushProfileBack = true;
+        }
+      }
+
+      // 2. Dialog-Verläufe je Szenario zusammenführen
+      const allSids = new Set([
+        ...Object.keys(dialogHistories || {}),
+        ...Object.keys(remoteDialogs || {})
+      ]);
+
+      allSids.forEach((sid) => {
+        if (!VALID_SCENARIO_IDS.has(sid)) return;
+        const remoteDoc = remoteDialogs ? remoteDialogs[sid] : null;
+        const localMsgs = dialogHistories[sid] || [];
+        const localHasUser = hasUserMessages(localMsgs);
+        const remoteMsgs = (remoteDoc && Array.isArray(remoteDoc.messages)) ? remoteDoc.messages : [];
+        const remoteHasUser = hasUserMessages(remoteMsgs);
+        const localTs = Math.max(0, Number(dialogUpdatedAtMap[sid]) || 0);
+        const remoteTs = remoteDoc ? Math.max(0, Number(remoteDoc.updatedAt) || 0) : 0;
+
+        let adoptRemote = false;
+        if (!isInitial) {
+          if (remoteDoc && (remoteTs >= localTs || (!localHasUser && remoteHasUser))) {
+            adoptRemote = true;
+          }
+        } else {
+          if (!localHasUser && remoteHasUser) {
+            adoptRemote = true;
+          } else if (localHasUser && !remoteHasUser) {
+            dialogsToPushBack.push(sid);
+          } else if (localHasUser && remoteHasUser) {
+            if (remoteTs > localTs || (remoteTs === localTs && remoteMsgs.length > localMsgs.length)) {
+              adoptRemote = true;
+            } else {
+              dialogsToPushBack.push(sid);
+            }
+          } else if (remoteDoc && remoteTs > localTs && remoteMsgs.length > 0) {
+            adoptRemote = true;
+          }
+        }
+
+        if (adoptRemote && remoteDoc) {
+          dialogHistories[sid] = remoteMsgs.slice(-120);
+          if (remoteDoc.engineState && typeof remoteDoc.engineState === 'object') {
+            dialogEngineStates[sid] = remoteDoc.engineState;
+          }
+          dialogUpdatedAtMap[sid] = remoteTs || Date.now();
+          pulledAnyRemote = true;
+        }
+      });
+
+      persistAllDialogStorage();
+
+      // 3. UI sofort aktualisieren
+      try { updateStatsBadges(); } catch (e) {}
+      try { updateUserNameUI(); } catch (e) {}
+      try { updateVoiceBadgeUI(); } catch (e) {}
+      try { updateDialogAudioModeUI(); } catch (e) {}
+      try { updateDialogMicLangUI(); } catch (e) {}
+      try { updateEconomicsGradePills(); } catch (e) {}
+      try { syncScenarioBarActiveUI(currentScenarioId); } catch (e) {}
+      try { updateHeaderPartnerCard(); } catch (e) {}
+      try { renderCurrentCard(); } catch (e) {}
+      try { renderGlossary(); } catch (e) {}
+      if (dialogInitialized) {
+        applyDialogEngineState(currentScenarioId);
+        renderChatLog(currentScenarioId);
+      }
+    } finally {
+      isApplyingRemoteSync = false;
+    }
+
+    // Lokale Änderungen, die noch nicht in der Cloud waren, sofort hochladen
+    if (isInitial) {
+      if (shouldPushProfileBack) {
+        saveProfileToCloud({ immediate: true, touch: true });
+      }
+      dialogsToPushBack.forEach((sid) => {
+        saveLocalDialogState(sid, { syncCloud: true, immediate: true });
+      });
+      if (pulledAnyRemote) {
+        showToast('☁️ Dein Lernstand & Chat-Verlauf wurden aus der Cloud geladen!');
+      }
+    }
+  }
 
   // --- AUSSPRACHE- & LAUTSCHRIFT-GENERATOR FÜR DEUTSCHSPRACHIGE (v42) ---
   const PronunciationCoach = {
@@ -3567,6 +3950,7 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         userXP += 15;
         localStorage.setItem('fiae_user_xp', userXP);
         playSound('success');
+        if (!isApplyingRemoteSync) saveProfileToCloud();
 
         feedbackEn = `Correct! 🎉 "${item.english}" means "${item.german}".`;
         feedbackDe = `Hervorragend${this.salutation()}! 🎉 Das ist absolut richtig!\n👉 **"${item.english}"** = **"${item.german}"**\n💡 *Erklärung:* ${item.definition}\n*(+15 XP • Punktestand: ${this.state.score} von ${this.state.totalAsked} richtig)*`;
@@ -7451,6 +7835,7 @@ ${cleanTip}`,
     try {
       localStorage.setItem('fiae_dialog_mode', currentDialogMode);
     } catch (e) {}
+    if (!isApplyingRemoteSync) saveProfileToCloud();
     updateDialogAudioModeUI();
     if (currentDialogMode === 'text') {
       if (isSpeakingNow()) {
@@ -7665,8 +8050,11 @@ ${cleanTip}`,
       });
     }
 
-    // Erstes Szenario starten
-    switchDialogScenario('beginner');
+    // Lokalen Chat-Verlauf und Szenario-Zustand wiederherstellen, dann starten (v43)
+    loadLocalDialogState();
+    const startScenario = VALID_SCENARIO_IDS.has(currentScenarioId) ? currentScenarioId : 'beginner';
+    syncScenarioBarActiveUI(startScenario);
+    switchDialogScenario(startScenario, { fromInit: true });
   }
 
   function updateHeaderPartnerCard() {
@@ -7719,36 +8107,45 @@ ${cleanTip}`,
     resetDialogScenario(currentScenarioId);
   }
 
-  function switchDialogScenario(scenarioId) {
-    currentScenarioId = scenarioId;
-    DialogEngine.reset(scenarioId);
-
-    const gradeBar = document.getElementById('economicsGradeBar');
-    if (gradeBar) {
-      gradeBar.style.display = (scenarioId === 'economics') ? 'flex' : 'none';
-      if (scenarioId === 'economics') {
-        updateEconomicsGradePills();
-      }
+  function switchDialogScenario(scenarioId, opts = {}) {
+    if (currentScenarioId && dialogHistories[currentScenarioId] && dialogHistories[currentScenarioId].length > 0 && !opts.fromInit) {
+      captureDialogEngineState(currentScenarioId);
+      persistAllDialogStorage();
     }
+
+    const sid = VALID_SCENARIO_IDS.has(scenarioId) ? scenarioId : 'beginner';
+    currentScenarioId = sid;
+    syncScenarioBarActiveUI(sid);
+    try {
+      localStorage.setItem(CURRENT_SCENARIO_STORAGE_KEY, sid);
+    } catch (e) {}
 
     updateHeaderPartnerCard();
 
-    if (!dialogHistories[scenarioId] || dialogHistories[scenarioId].length === 0) {
-      resetDialogScenario(scenarioId);
+    if (!dialogHistories[sid] || dialogHistories[sid].length === 0) {
+      DialogEngine.reset(sid);
+      resetDialogScenario(sid, { syncCloud: false, silentSpeak: Boolean(opts.fromInit) });
     } else {
-      renderChatLog(scenarioId);
-      if (currentDialogMode === 'voice' && currentView === 'dialog') {
+      applyDialogEngineState(sid);
+      renderChatLog(sid);
+      if (!opts.fromInit && currentDialogMode === 'voice' && currentView === 'dialog') {
         speakLastPartnerMessage();
       }
     }
+
+    if (!opts.fromInit && !isApplyingRemoteSync) {
+      saveProfileToCloud();
+    }
   }
 
-  function resetDialogScenario(scenarioId) {
+  function resetDialogScenario(scenarioId, opts = {}) {
     activeGuests = [];
-    const scenario = DIALOG_SCENARIOS[scenarioId] || DIALOG_SCENARIOS.standup;
-    dialogHistories[scenarioId] = [];
+    const sid = VALID_SCENARIO_IDS.has(scenarioId) ? scenarioId : 'beginner';
+    const scenario = DIALOG_SCENARIOS[sid] || DIALOG_SCENARIOS.standup;
+    DialogEngine.reset(sid);
+    dialogHistories[sid] = [];
 
-    if (scenarioId === 'quiz') {
+    if (sid === 'quiz') {
       const firstQ = VocabQuizEngine.start();
       const initialPartnerMsg = {
         type: 'partner',
@@ -7761,9 +8158,10 @@ ${cleanTip}`,
 *(Kategorie: ${firstQ.vocabItem.categoryName})*`),
         suggestions: firstQ.suggestions
       };
-      dialogHistories[scenarioId].push(initialPartnerMsg);
-      renderChatLog(scenarioId);
-      if (currentDialogMode === 'voice' && currentView === 'dialog') {
+      dialogHistories[sid].push(initialPartnerMsg);
+      renderChatLog(sid);
+      saveLocalDialogState(sid, { syncCloud: opts.syncCloud !== false, immediate: opts.syncCloud !== false });
+      if (!opts.silentSpeak && currentDialogMode === 'voice' && currentView === 'dialog') {
         speakEnglish(firstQ.vocabItem.english);
       }
       return;
@@ -7778,7 +8176,7 @@ ${cleanTip}`,
     let promptEn = '';
     let promptDe = '';
 
-    if (scenarioId === 'beginner' || scenarioId === 'free') {
+    if (sid === 'beginner' || sid === 'free') {
       if (partnerMeta.isMale) {
         promptEn = `Hello and welcome! 😊 I am ${partnerFirstName}, your personal English coach. Before we begin our conversation: Who am I speaking with today? What is your name?`;
         promptDe = `Hallo und herzlich willkommen! 😊 Ich bin ${partnerFirstName}, dein persönlicher Englisch-Coach. Bevor wir mit unserem Gespräch beginnen: Mit wem spreche ich heute? Wie heißt du?`;
@@ -7786,7 +8184,7 @@ ${cleanTip}`,
         promptEn = `Hello and welcome! 😊 I am ${partnerFirstName}, your friendly English tutor. In this chat, there is zero pressure! Before we begin: Who am I speaking with today? What is your name?`;
         promptDe = `Hallo und herzlich willkommen! 😊 Ich bin ${partnerFirstName}, deine freundliche Sprachbegleiterin. Hier gibt es null Leistungsdruck! Bevor wir loslegen: Mit wem spreche ich heute? Wie heißt du?`;
       }
-    } else if (scenarioId === 'economics') {
+    } else if (sid === 'economics') {
       const grade = getEconomicsGrade();
       const uGreeting = `Hello and welcome! 😊 I am ${partnerFirstName}, your International Economics coach. `;
       const uGreetingDe = `Hallo und herzlich willkommen! 😊 Ich bin ${partnerFirstName}, dein Coach für Internationale Wirtschaft. `;
@@ -7812,14 +8210,15 @@ ${cleanTip}`,
       sender: getCurrentPartnerMeta().name,
       textEn: promptEn,
       textDe: promptDe,
-      suggestions: getInitialSuggestions(scenarioId)
+      suggestions: getInitialSuggestions(sid)
     };
 
-    dialogHistories[scenarioId].push(initialPartnerMsg);
-    renderChatLog(scenarioId);
+    dialogHistories[sid].push(initialPartnerMsg);
+    renderChatLog(sid);
+    saveLocalDialogState(sid, { syncCloud: opts.syncCloud !== false, immediate: opts.syncCloud !== false });
 
     // Falls Sprachmodus aktiv ist (Standard: AN) und Dialog geöffnet ist, Begrüßung sofort vorlesen
-    if (currentDialogMode === 'voice' && currentView === 'dialog') {
+    if (!opts.silentSpeak && currentDialogMode === 'voice' && currentView === 'dialog') {
       speakEnglish(promptEn);
     }
   }
@@ -8225,10 +8624,12 @@ ${cleanTip}`,
     userXP += 10;
     localStorage.setItem('fiae_user_xp', userXP);
     updateStatsBadges();
+    saveProfileToCloud();
     playSound(analysis && !analysis.hasError ? 'success' : 'try-again');
 
-    // Chat neu rendern
+    // Chat neu rendern & sofort lokal + in der Cloud speichern
     renderChatLog(scenarioId);
+    saveLocalDialogState(scenarioId);
 
     // Falls ein Wort/Satz live übersetzt werden soll ODER eine deutsche Eingabe in den allgemeinen Fallback gefallen ist -> Dual-Engine Live-Übersetzer nutzen!
     const isGenericFallback = partnerReply && /^(beginner_open_fallback|open_fallback|standup_open_fallback|intent_german_question_direct)/.test(partnerReply.id || '');
@@ -8272,6 +8673,7 @@ ${cleanTip}`,
             `Let us continue our conversation!`
           ];
           renderChatLog(scenarioId);
+          saveLocalDialogState(scenarioId);
           if (currentDialogMode === 'voice') {
             speakEnglish(pushedPartnerMsg.textEn);
           }
@@ -8766,6 +9168,166 @@ ${cleanTip}`,
   try { initDialogView(); } catch (e) { console.warn('initDialogView error:', e); }
   try { initStoriesView(); } catch (e) { console.warn('initStoriesView error:', e); }
   try { initGrammarView(); } catch (e) { console.warn('initGrammarView error:', e); }
+  try { initCloudSyncUI(); } catch (e) { console.warn('initCloudSyncUI error:', e); }
+
+  function initCloudSyncUI() {
+    const btnCloudSync = document.getElementById('btnCloudSync');
+    const modal = document.getElementById('cloudSyncModal');
+    const btnClose = document.getElementById('btnCloseCloudSyncModal');
+    const btnSignIn = document.getElementById('btnGoogleSignIn');
+    const btnSyncNow = document.getElementById('btnCloudSyncNow');
+    const btnSignOut = document.getElementById('btnCloudSignOut');
+
+    function updateCloudSyncUI(snap) {
+      const s = snap || (window.CloudSync ? window.CloudSync.getStatus() : {
+        ready: false, signedIn: false, user: null, status: 'signed_out', lastSyncedAt: null, lastError: null
+      });
+
+      const badgeLabel = document.getElementById('cloudSyncBadgeLabel');
+      const dot = document.getElementById('cloudSyncStatusDot');
+      const statusText = document.getElementById('cloudSyncStatusText');
+      const accountInfo = document.getElementById('cloudSyncAccountInfo');
+      const lastTimeEl = document.getElementById('cloudSyncLastTime');
+      const errBox = document.getElementById('cloudSyncErrorBox');
+      const signedOutActions = document.getElementById('cloudSyncSignedOutActions');
+      const signedInActions = document.getElementById('cloudSyncSignedInActions');
+
+      const st = s.status || 'signed_out';
+      const dotSynced = s.signedIn && st === 'synced';
+      const dotSyncing = st === 'syncing';
+      const dotError = st === 'error';
+
+      if (btnCloudSync) {
+        btnCloudSync.classList.toggle('is-synced', dotSynced);
+        btnCloudSync.classList.toggle('is-syncing', dotSyncing);
+        btnCloudSync.classList.toggle('is-error', dotError);
+      }
+      if (badgeLabel) {
+        if (dotSyncing) badgeLabel.textContent = 'Sync...';
+        else if (dotSynced) badgeLabel.textContent = 'Aktiv';
+        else if (dotError) badgeLabel.textContent = 'Fehler';
+        else if (st === 'offline') badgeLabel.textContent = 'Offline';
+        else badgeLabel.textContent = 'Sync';
+      }
+      if (dot) {
+        dot.classList.toggle('is-synced', dotSynced);
+        dot.classList.toggle('is-syncing', dotSyncing);
+        dot.classList.toggle('is-error', dotError);
+      }
+      if (statusText) {
+        if (dotSyncing) statusText.textContent = 'Synchronisiere mit Cloud...';
+        else if (dotSynced) statusText.textContent = 'Cloud-Sync aktiv (automatisch gespeichert)';
+        else if (dotError) statusText.textContent = 'Cloud-Sync Fehler (lokal gespeichert)';
+        else if (st === 'offline') statusText.textContent = 'Offline (lokal gespeichert)';
+        else statusText.textContent = 'Nur lokal gespeichert (nicht angemeldet)';
+      }
+      if (accountInfo) {
+        accountInfo.textContent = (s.signedIn && s.user)
+          ? `Angemeldet als: ${s.user.displayName ? s.user.displayName + ' ' : ''}(${s.user.email || s.user.uid})`
+          : '';
+      }
+      if (lastTimeEl) {
+        if (s.lastSyncedAt) {
+          const tStr = new Date(s.lastSyncedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          lastTimeEl.textContent = `Letzte Synchronisierung: ${tStr}`;
+        } else {
+          lastTimeEl.textContent = 'Deine Chats bleiben auf diesem Gerät immer automatisch gespeichert.';
+        }
+      }
+      if (errBox) {
+        if (s.lastError) {
+          errBox.textContent = s.lastError;
+          errBox.style.display = 'block';
+        } else {
+          errBox.textContent = '';
+          errBox.style.display = 'none';
+        }
+      }
+      if (signedOutActions) signedOutActions.style.display = s.signedIn ? 'none' : 'flex';
+      if (signedInActions) signedInActions.style.display = s.signedIn ? 'flex' : 'none';
+    }
+
+    function attachCloudBridge(syncApi) {
+      if (!syncApi) return;
+      if (typeof syncApi.registerHandler === 'function') {
+        syncApi.registerHandler(handleRemoteSyncBatch);
+      }
+      if (typeof syncApi.getStatus === 'function') {
+        updateCloudSyncUI(syncApi.getStatus());
+      }
+    }
+
+    window.addEventListener('cloudsync:ready', (e) => {
+      attachCloudBridge(e.detail || window.CloudSync);
+    });
+    window.addEventListener('cloudsync:status', (e) => {
+      updateCloudSyncUI(e.detail);
+    });
+
+    if (window.CloudSync) {
+      attachCloudBridge(window.CloudSync);
+    }
+
+    if (btnCloudSync && modal) {
+      btnCloudSync.addEventListener('click', () => {
+        updateCloudSyncUI();
+        modal.classList.add('active');
+      });
+    }
+    if (btnClose && modal) {
+      btnClose.addEventListener('click', () => modal.classList.remove('active'));
+    }
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('active');
+      });
+    }
+    if (btnSignIn) {
+      btnSignIn.addEventListener('click', async () => {
+        if (!window.CloudSync) {
+          showToast('⚠️ Cloud-Sync-Modul lädt noch – bitte kurz warten.');
+          return;
+        }
+        btnSignIn.disabled = true;
+        try {
+          const res = await window.CloudSync.signInWithGoogle();
+          if (res && res.ok) {
+            showToast('☁️ Mit Google angemeldet!');
+          } else if (res && res.error) {
+            showToast('⚠️ ' + res.error);
+          }
+        } finally {
+          btnSignIn.disabled = false;
+          updateCloudSyncUI();
+        }
+      });
+    }
+    if (btnSyncNow) {
+      btnSyncNow.addEventListener('click', async () => {
+        if (!window.CloudSync) return;
+        btnSyncNow.disabled = true;
+        try {
+          const res = await window.CloudSync.syncNow(buildFullCloudSnapshot());
+          if (res && res.ok) {
+            showToast('☁️ Lernstand & Chats synchronisiert!');
+          } else if (res && res.error) {
+            showToast('⚠️ ' + res.error);
+          }
+        } finally {
+          btnSyncNow.disabled = false;
+          updateCloudSyncUI();
+        }
+      });
+    }
+    if (btnSignOut) {
+      btnSignOut.addEventListener('click', async () => {
+        if (!window.CloudSync) return;
+        await window.CloudSync.signOut();
+        showToast('Abgemeldet – App speichert weiterhin lokal');
+        updateCloudSyncUI();
+      });
+    }
+  }
 
   } catch (fatalErr) {
     console.error('Fatal initialization error in initApp:', fatalErr);

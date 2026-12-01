@@ -1,0 +1,22 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "europe-west3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "English Master LernApp",
+        "supportEmail": "istvancsovrij@gmail.com",
+        "authorizedRedirectUris": [
+          "https://englisch-lernapp-sync.firebaseapp.com/__/auth/handler",
+          "https://istvan-csovrij.github.io/Englisch_LErnApp/",
+          "https://istvan-csovrij.github.io/Englisch_LernApp/",
+          "http://localhost:4000"
+        ]
+      }
+    }
+  }
+}

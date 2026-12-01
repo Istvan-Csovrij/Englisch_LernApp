@@ -22,7 +22,7 @@
 
   <meta name="apple-mobile-web-app-title" content="English Master">
 
-  <link rel="stylesheet" href="style.css?v=20261201_v42">
+  <link rel="stylesheet" href="style.css?v=20261201_v43">
 
   <script>
 
@@ -124,6 +124,10 @@
 
         <button class="badge voice-test-badge" id="btnVoiceTest" title="Stimme kurz testen & anhören">
           🔊 Test
+        </button>
+
+        <button class="badge cloud-sync-badge" id="btnCloudSync" title="Lernstand & Chat zwischen Handy, Tablet und PC über Google synchronisieren">
+          ☁️ <span id="cloudSyncBadgeLabel">Sync</span>
         </button>
 
         <button class="badge install-badge" id="btnInstallApp" title="App auf Handy herunterladen & installieren">
@@ -1287,11 +1291,51 @@
 
 
 
+  <!-- Cloud Sync & Multi-Device Modal -->
+  <div class="app-modal-overlay" id="cloudSyncModal">
+    <div class="app-modal-card cloud-sync-modal-card">
+      <div class="app-modal-header">
+        <h3>☁️ Cloud-Sync & Geräte-Speicher</h3>
+        <button class="modal-close-btn" id="btnCloseCloudSyncModal">✕</button>
+      </div>
+      <p class="app-modal-desc">
+        Deine Chats, dein Name, deine XP und gemeisterte Vokabeln werden automatisch lokal auf diesem Gerät gespeichert. Melde dich mit Google an, um auf jedem Handy, Tablet oder PC genau dort weiterzumachen, wo du aufgehört hast.
+      </p>
+
+      <div class="cloud-sync-status-box" id="cloudSyncStatusBox">
+        <div class="cloud-sync-status-row">
+          <span class="cloud-sync-status-dot" id="cloudSyncStatusDot"></span>
+          <strong id="cloudSyncStatusText">Nur lokal gespeichert (nicht angemeldet)</strong>
+        </div>
+        <div class="cloud-sync-account-info" id="cloudSyncAccountInfo"></div>
+        <div class="cloud-sync-last-time" id="cloudSyncLastTime"></div>
+        <div class="cloud-sync-error-box" id="cloudSyncErrorBox" style="display: none;"></div>
+      </div>
+
+      <div class="cloud-sync-actions" id="cloudSyncSignedOutActions">
+        <button class="cloud-google-signin-btn" id="btnGoogleSignIn">
+          🔐 Mit Google anmelden & synchronisieren
+        </button>
+      </div>
+
+      <div class="cloud-sync-actions" id="cloudSyncSignedInActions" style="display: none;">
+        <button class="cloud-sync-now-btn" id="btnCloudSyncNow">
+          🔄 Jetzt synchronisieren
+        </button>
+        <button class="cloud-signout-btn" id="btnCloudSignOut">
+          🚪 Abmelden
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
 
-  <script src="data.js?v=20261201_v42"></script>
+  <script src="data.js?v=20261201_v43"></script>
 
-  <script src="app.js?v=20261201_v42"></script>
+  <script src="app.js?v=20261201_v43"></script>
+
+  <script type="module" src="firebase-sync.js?v=20261201_v43"></script>
 
 </body>
 

@@ -1,0 +1,238 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {userId} (must match authenticated request.auth.uid)
+// Fields:
+//   - ownerUid: string (required, immutable, must equal userId) - Owner Firebase Auth UID
+//   - updatedAt: int (required, >= 0) - Client epoch timestamp in ms
+//   - updatedByDevice: string (required, 1..100 chars) - Device identifier for multi-device sync
+//   - userName: string (optional, <= 80 chars) - Learner display name
+//   - userXP: int (optional, 0..10000000) - Accumulated learner XP
+//   - masteredCards: list (optional, <= 2000 items) - List of mastered vocabulary card IDs
+//   - currentScenarioId: string (optional, valid scenario ID enum) - Last active dialog scenario
+//   - selectedAvatar: string (optional, <= 40 chars) - Selected coach avatar ID
+//   - voiceProfile: string (optional, <= 40 chars) - Selected TTS voice profile ID
+//   - dialogMode: string (optional, 'voice' | 'text') - Active dialog input/output mode
+//   - dialogMicLang: string (optional, 'en-US' | 'de-DE') - Active speech recognition language
+//   - economicsGrade: string (optional, '11' | '12' | '13') - Selected Gymnasium grade level
+//
+// Collection: users/{userId}/dialogs
+// Document ID: {scenarioId} (must be one of the 10 valid scenario IDs)
+// Fields:
+//   - ownerUid: string (required, immutable, must equal userId) - Owner Firebase Auth UID
+//   - scenarioId: string (required, immutable, must equal scenarioId) - Scenario document identifier
+//   - messages: list (required, <= 150 items) - Ordered conversation history entries
+//   - engineState: map (required, hasOnly: turnCount, lastPartnerReplyId, lastPartnerEn,
+//                       lastPartnerQuestionType, topicSuggestionIndex, usedResponseKeys) - DialogEngine state
+//   - updatedAt: int (required, >= 0) - Client epoch timestamp in ms
+//   - updatedByDevice: string (required, 1..100 chars) - Device identifier for multi-device sync
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated Firebase user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the target userId path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify document ownerUid matches the path userId
+    function uidUnchanged(data, userId) {
+      return data.ownerUid is string && data.ownerUid == userId;
+    }
+
+    // Verify document ownerUid is not modified during an update
+    function uidNotModified() {
+      return request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // Validate that a map contains only the explicitly permitted keys
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate that a map contains all required keys
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate a non-empty bounded string
+    function isValidNonEmptyString(value, maxLen) {
+      return value is string && value.size() > 0 && value.size() <= maxLen;
+    }
+
+    // Validate a bounded string (empty string allowed)
+    function isValidBoundedString(value, maxLen) {
+      return value is string && value.size() <= maxLen;
+    }
+
+    // Validate an optional/nullable bounded string
+    function isValidNullableString(value, maxLen) {
+      return value == null || (value is string && value.size() <= maxLen);
+    }
+
+    // Validate a non-negative bounded integer
+    function isValidNonNegInt(value, maxVal) {
+      return value is int && value >= 0 && value <= maxVal;
+    }
+
+    // Validate allowed dialog scenario identifiers
+    function isValidScenarioId(scenarioId) {
+      return scenarioId is string &&
+        scenarioId in [
+          'beginner',
+          'free',
+          'standup',
+          'interview',
+          'support',
+          'architecture',
+          'smalltalk',
+          'travel',
+          'economics',
+          'quiz'
+        ];
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    // Validate /users/{userId} document shape (supports merge: true post-merge state)
+    function isValidUserDoc(data, userId) {
+      return hasOnlyAllowedFields(data, [
+          'ownerUid',
+          'userName',
+          'userXP',
+          'masteredCards',
+          'currentScenarioId',
+          'selectedAvatar',
+          'voiceProfile',
+          'dialogMode',
+          'dialogMicLang',
+          'economicsGrade',
+          'updatedAt',
+          'updatedByDevice'
+        ]) &&
+        hasRequiredFields(data, [
+          'ownerUid',
+          'updatedAt',
+          'updatedByDevice'
+        ]) &&
+        uidUnchanged(data, userId) &&
+        data.updatedAt is int &&
+        data.updatedAt >= 0 &&
+        isValidNonEmptyString(data.updatedByDevice, 100) &&
+        (!('userName' in data) || isValidBoundedString(data.userName, 80)) &&
+        (!('userXP' in data) || isValidNonNegInt(data.userXP, 10000000)) &&
+        (!('masteredCards' in data) || (data.masteredCards is list && data.masteredCards.size() <= 2000)) &&
+        (!('currentScenarioId' in data) || isValidScenarioId(data.currentScenarioId)) &&
+        (!('selectedAvatar' in data) || isValidBoundedString(data.selectedAvatar, 40)) &&
+        (!('voiceProfile' in data) || isValidBoundedString(data.voiceProfile, 40)) &&
+        (!('dialogMode' in data) || (data.dialogMode is string && data.dialogMode in ['voice', 'text'])) &&
+        (!('dialogMicLang' in data) || (data.dialogMicLang is string && data.dialogMicLang in ['en-US', 'de-DE'])) &&
+        (!('economicsGrade' in data) || (data.economicsGrade is string && data.economicsGrade in ['11', '12', '13']));
+    }
+
+    // Validate engineState map inside dialog documents (handles nullable subfields safely)
+    function isValidEngineState(es) {
+      return es is map &&
+        es.keys().hasOnly([
+          'turnCount',
+          'lastPartnerReplyId',
+          'lastPartnerEn',
+          'lastPartnerQuestionType',
+          'topicSuggestionIndex',
+          'usedResponseKeys'
+        ]) &&
+        (!('turnCount' in es) || isValidNonNegInt(es.turnCount, 1000000)) &&
+        (!('lastPartnerReplyId' in es) || isValidNullableString(es.lastPartnerReplyId, 150)) &&
+        (!('lastPartnerEn' in es) || isValidNullableString(es.lastPartnerEn, 10000)) &&
+        (!('lastPartnerQuestionType' in es) || isValidNullableString(es.lastPartnerQuestionType, 100)) &&
+        (!('topicSuggestionIndex' in es) || isValidNonNegInt(es.topicSuggestionIndex, 1000000)) &&
+        (!('usedResponseKeys' in es) || (es.usedResponseKeys is list && es.usedResponseKeys.size() <= 1000));
+    }
+
+    // Validate /users/{userId}/dialogs/{scenarioId} document shape
+    function isValidDialogDoc(data, userId, scenarioId) {
+      return hasOnlyAllowedFields(data, [
+          'ownerUid',
+          'scenarioId',
+          'messages',
+          'engineState',
+          'updatedAt',
+          'updatedByDevice'
+        ]) &&
+        hasRequiredFields(data, [
+          'ownerUid',
+          'scenarioId',
+          'messages',
+          'engineState',
+          'updatedAt',
+          'updatedByDevice'
+        ]) &&
+        uidUnchanged(data, userId) &&
+        data.scenarioId is string &&
+        data.scenarioId == scenarioId &&
+        isValidScenarioId(data.scenarioId) &&
+        data.messages is list &&
+        data.messages.size() <= 150 &&
+        isValidEngineState(data.engineState) &&
+        data.updatedAt is int &&
+        data.updatedAt >= 0 &&
+        isValidNonEmptyString(data.updatedByDevice, 100);
+    }
+
+    // ===============================================================
+    // Collection Match Rules
+    // ===============================================================
+
+    // User profile & learning progress (strict owner-only isolation)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserDoc(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+        isValidUserDoc(request.resource.data, userId) &&
+        uidNotModified();
+
+      // Per-scenario dialog history & engine state (strict owner-only isolation)
+      // Note: allow list uses isOwner(userId) because firebase-sync.js runs unfiltered
+      // getDocs/onSnapshot collection queries on /users/{uid}/dialogs, which Firestore would
+      // reject if list constrained the {scenarioId} document wildcard without a matching filter.
+      match /dialogs/{scenarioId} {
+        allow get: if isOwner(userId) && isValidScenarioId(scenarioId);
+        allow list: if isOwner(userId);
+        allow delete: if isOwner(userId) && isValidScenarioId(scenarioId);
+        allow create: if isOwner(userId) &&
+          isValidScenarioId(scenarioId) &&
+          isValidDialogDoc(request.resource.data, userId, scenarioId);
+        allow update: if isOwner(userId) &&
+          isValidScenarioId(scenarioId) &&
+          isValidDialogDoc(request.resource.data, userId, scenarioId) &&
+          uidNotModified() &&
+          request.resource.data.scenarioId == resource.data.scenarioId;
+      }
+    }
+
+    // Explicit default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
