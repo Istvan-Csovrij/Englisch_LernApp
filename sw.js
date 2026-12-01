@@ -1,5 +1,5 @@
-// Service Worker: Offline-Support für Englisch-LernApp (v43 - Local Chat Persistence & Firebase Cloud Sync)
-const CACHE_NAME = 'english-master-cache-v43';
+// Service Worker: Offline-Support für Englisch-LernApp (v44 - Firebase Hosting Auto-Init & Zero Hardcoded Keys)
+const CACHE_NAME = 'english-master-cache-v44';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -60,6 +60,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/__/')) return;
 
   event.respondWith(
     fetch(event.request)

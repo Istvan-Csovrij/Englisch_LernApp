@@ -5,12 +5,38 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "README.md",
+      "Link_QR-Code/**",
+      "**/.*",
+      "**/node_modules/**",
+      "*.log"
+    ],
+    "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
   "auth": {
     "providers": {
       "googleSignIn": {
         "oAuthBrandDisplayName": "English Master LernApp",
         "supportEmail": "istvancsovrij@gmail.com",
         "authorizedRedirectUris": [
+          "https://englisch-lernapp-sync.web.app/__/auth/handler",
           "https://englisch-lernapp-sync.firebaseapp.com/__/auth/handler",
           "https://istvan-csovrij.github.io/Englisch_LErnApp/",
           "https://istvan-csovrij.github.io/Englisch_LernApp/",

@@ -1,5 +1,5 @@
 // ============================================================
-// Firebase Cloud Sync Module (v43)
+// Firebase Cloud Sync Module (v44 - Firebase Hosting Auto-Init)
 // Automatische Synchronisation von Lernstand & Chat-Verläufen
 // über Firebase Authentication (Google) & Cloud Firestore
 // ============================================================
@@ -23,14 +23,7 @@ import {
   onSnapshot
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyALuVZuQeRkeKqnxHEQXVe5gCyCF2fF2OA",
-  authDomain: "englisch-lernapp-sync.firebaseapp.com",
-  projectId: "englisch-lernapp-sync",
-  storageBucket: "englisch-lernapp-sync.firebasestorage.app",
-  messagingSenderId: "435243076389",
-  appId: "1:435243076389:web:2275154038399a1e3268cc"
-};
+const HOSTING_URL = 'https://englisch-lernapp-sync.web.app';
 
 const VALID_SCENARIOS = new Set([
   'beginner', 'free', 'standup', 'interview', 'support',
@@ -135,11 +128,13 @@ function formatAuthErrorDe(err) {
 }
 
 const deviceId = getOrCreateDeviceId();
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+let app = null;
+let auth = null;
+let db = null;
+let hostingConfigAvailable = false;
 
 let currentUser = null;
 let syncStatus = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'signed_out';
@@ -244,7 +239,7 @@ async function flushProfileWrite() {
   }
   const payload = pendingProfilePayload;
   pendingProfilePayload = null;
-  if (!payload || !currentUser) return false;
+  if (!payload || !currentUser || !db) return false;
 
   const docData = buildProfileDoc(payload);
   if (!docData) return false;
@@ -269,7 +264,7 @@ async function flushDialogWrite(scenarioId) {
   }
   const payload = pendingDialogPayloads.get(scenarioId);
   pendingDialogPayloads.delete(scenarioId);
-  if (!payload || !currentUser || !VALID_SCENARIOS.has(scenarioId)) return false;
+  if (!payload || !currentUser || !db || !VALID_SCENARIOS.has(scenarioId)) return false;
 
   const docData = buildDialogDoc(scenarioId, payload);
   if (!docData) return false;
@@ -382,6 +377,8 @@ async function startRealtimeSyncForUser(user) {
 function getStatus() {
   return {
     ready: initialized,
+    hostingAvailable: hostingConfigAvailable,
+    hostingUrl: HOSTING_URL,
     signedIn: Boolean(currentUser),
     user: currentUser ? {
       uid: currentUser.uid,
@@ -412,6 +409,11 @@ const CloudSync = {
   },
 
   async signInWithGoogle() {
+    await initPromise;
+    if (!hostingConfigAvailable || !auth) {
+      const msg = lastError || `Für den Google Cloud-Sync öffne die App bitte über Firebase Hosting: ${HOSTING_URL}`;
+      return { ok: false, hostingRequired: true, hostingUrl: HOSTING_URL, error: msg };
+    }
     lastError = null;
     setStatus('syncing');
     try {
@@ -438,6 +440,11 @@ const CloudSync = {
   async signOut() {
     await flushAllPendingWrites();
     cleanupListeners();
+    if (!auth) {
+      currentUser = null;
+      setStatus(hostingConfigAvailable ? 'signed_out' : 'hosting_required', lastError);
+      return { ok: true };
+    }
     try {
       await firebaseSignOut(auth);
       currentUser = null;
@@ -452,7 +459,7 @@ const CloudSync = {
   },
 
   saveProfile(payload, immediate = false) {
-    if (!currentUser) return Promise.resolve(false);
+    if (!currentUser || !db) return Promise.resolve(false);
     pendingProfilePayload = { ...(pendingProfilePayload || {}), ...(payload || {}) };
     if (immediate) {
       return flushProfileWrite();
@@ -465,7 +472,7 @@ const CloudSync = {
   },
 
   saveDialog(scenarioId, payload, immediate = false) {
-    if (!currentUser || !VALID_SCENARIOS.has(scenarioId)) return Promise.resolve(false);
+    if (!currentUser || !db || !VALID_SCENARIOS.has(scenarioId)) return Promise.resolve(false);
     pendingDialogPayloads.set(scenarioId, payload);
     if (immediate) {
       return flushDialogWrite(scenarioId);
@@ -480,6 +487,10 @@ const CloudSync = {
   },
 
   async syncNow(localSnapshot) {
+    await initPromise;
+    if (!hostingConfigAvailable || !db) {
+      return { ok: false, hostingRequired: true, hostingUrl: HOSTING_URL, error: lastError || 'Cloud-Sync nur über Firebase Hosting verfügbar.' };
+    }
     if (!currentUser) {
       return { ok: false, error: 'Nicht angemeldet.' };
     }
@@ -522,32 +533,58 @@ const CloudSync = {
 
 window.CloudSync = CloudSync;
 
-// Redirect-Login nach Rückkehr prüfen
-getRedirectResult(auth).catch((err) => {
-  if (err) {
-    console.warn('[CloudSync] Redirect login warning:', err);
-    lastError = formatAuthErrorDe(err);
-    emitStatus();
-  }
-});
+async function initFirebaseRuntime() {
+  try {
+    const resp = await fetch('/__/firebase/init.json', { cache: 'no-store' });
+    if (!resp || !resp.ok) {
+      throw new Error('Firebase Hosting config not found');
+    }
+    const config = await resp.json();
+    if (!config || !config.apiKey || !config.projectId) {
+      throw new Error('Incomplete Firebase Hosting config');
+    }
 
-onAuthStateChanged(auth, async (user) => {
-  initialized = true;
-  currentUser = user || null;
-  if (currentUser) {
-    await startRealtimeSyncForUser(currentUser);
-  } else {
-    cleanupListeners();
-    setStatus(navigator.onLine === false ? 'offline' : 'signed_out');
+    app = initializeApp(config);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    hostingConfigAvailable = true;
+
+    getRedirectResult(auth).catch((err) => {
+      if (err) {
+        console.warn('[CloudSync] Redirect login warning:', err);
+        lastError = formatAuthErrorDe(err);
+        emitStatus();
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      initialized = true;
+      currentUser = user || null;
+      if (currentUser) {
+        await startRealtimeSyncForUser(currentUser);
+      } else {
+        cleanupListeners();
+        setStatus(navigator.onLine === false ? 'offline' : 'signed_out');
+      }
+    });
+  } catch (err) {
+    hostingConfigAvailable = false;
+    initialized = true;
+    const msg = `Für den Google Cloud-Sync öffne die App bitte über Firebase Hosting: ${HOSTING_URL}`;
+    setStatus('hosting_required', msg);
   }
-});
+}
+
+const initPromise = initFirebaseRuntime();
 
 window.addEventListener('online', () => {
-  if (currentUser) {
+  if (currentUser && db && auth) {
     setStatus('syncing');
     startRealtimeSyncForUser(currentUser);
-  } else {
+  } else if (hostingConfigAvailable) {
     setStatus('signed_out');
+  } else {
+    emitStatus();
   }
 });
 

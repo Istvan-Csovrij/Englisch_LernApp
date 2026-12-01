@@ -9195,6 +9195,7 @@ ${cleanTip}`,
       const st = s.status || 'signed_out';
       const dotSynced = s.signedIn && st === 'synced';
       const dotSyncing = st === 'syncing';
+      const dotHostingRequired = st === 'hosting_required';
       const dotError = st === 'error';
 
       if (btnCloudSync) {
@@ -9217,6 +9218,7 @@ ${cleanTip}`,
       if (statusText) {
         if (dotSyncing) statusText.textContent = 'Synchronisiere mit Cloud...';
         else if (dotSynced) statusText.textContent = 'Cloud-Sync aktiv (automatisch gespeichert)';
+        else if (dotHostingRequired) statusText.textContent = 'Cloud-Sync verfügbar über Firebase Hosting';
         else if (dotError) statusText.textContent = 'Cloud-Sync Fehler (lokal gespeichert)';
         else if (st === 'offline') statusText.textContent = 'Offline (lokal gespeichert)';
         else statusText.textContent = 'Nur lokal gespeichert (nicht angemeldet)';
@@ -9235,13 +9237,29 @@ ${cleanTip}`,
         }
       }
       if (errBox) {
-        if (s.lastError) {
+        if (dotHostingRequired) {
+          const hostingUrl = s.hostingUrl || 'https://englisch-lernapp-sync.web.app';
+          errBox.textContent = '';
+          errBox.appendChild(document.createTextNode('Für den Google Cloud-Sync öffne die App über Firebase Hosting: '));
+          const link = document.createElement('a');
+          link.href = hostingUrl;
+          link.textContent = hostingUrl;
+          link.style.color = '#38bdf8';
+          link.style.textDecoration = 'underline';
+          errBox.appendChild(link);
+          errBox.style.display = 'block';
+        } else if (s.lastError) {
           errBox.textContent = s.lastError;
           errBox.style.display = 'block';
         } else {
           errBox.textContent = '';
           errBox.style.display = 'none';
         }
+      }
+      if (btnSignIn) {
+        btnSignIn.textContent = dotHostingRequired
+          ? '☁️ App auf Firebase Hosting öffnen & anmelden'
+          : '🔐 Mit Google anmelden & synchronisieren';
       }
       if (signedOutActions) signedOutActions.style.display = s.signedIn ? 'none' : 'flex';
       if (signedInActions) signedInActions.style.display = s.signedIn ? 'flex' : 'none';
@@ -9288,9 +9306,18 @@ ${cleanTip}`,
           showToast('⚠️ Cloud-Sync-Modul lädt noch – bitte kurz warten.');
           return;
         }
+        const curStatus = window.CloudSync.getStatus ? window.CloudSync.getStatus() : {};
+        if (curStatus.status === 'hosting_required') {
+          window.location.href = curStatus.hostingUrl || 'https://englisch-lernapp-sync.web.app';
+          return;
+        }
         btnSignIn.disabled = true;
         try {
           const res = await window.CloudSync.signInWithGoogle();
+          if (res && res.hostingRequired) {
+            window.location.href = res.hostingUrl || 'https://englisch-lernapp-sync.web.app';
+            return;
+          }
           if (res && res.ok) {
             showToast('☁️ Mit Google angemeldet!');
           } else if (res && res.error) {
