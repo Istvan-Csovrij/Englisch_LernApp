@@ -2702,7 +2702,7 @@ function initApp() {
 
     // Bekannte englische Grundwörter für die automatische Rechtschreib- & Tippfehler-Prüfung (Fuzzy-Spellcheck)
     coreEnglishWords: [
-      'a', 'about', 'able', 'above', 'actually', 'add', 'after', 'afternoon', 'again', 'against', 'age', 'ago', 'agree', 'ai', 'all', 'almost', 'alone', 'along', 'already', 'also', 'although', 'always', 'am', 'among', 'an', 'and', 'animal', 'another', 'answer', 'any', 'anything', 'api', 'app', 'application', 'architecture', 'are', 'area', 'argument', 'around', 'arrive', 'arriving', 'art', 'article', 'artificial', 'as', 'ask', 'asked', 'asking', 'at', 'autumn', 'away', 'awesome',
+      'a', 'about', 'able', 'above', 'actually', 'add', 'after', 'afternoon', 'again', 'against', 'age', 'ago', 'agree', 'agrees', 'ai', 'all', 'almost', 'alone', 'along', 'already', 'also', 'although', 'always', 'am', 'among', 'an', 'and', 'animal', 'another', 'answer', 'any', 'anything', 'api', 'app', 'application', 'architecture', 'are', 'area', 'argument', 'around', 'arrive', 'arriving', 'art', 'article', 'artificial', 'as', 'ask', 'asked', 'asking', 'at', 'autumn', 'away', 'awesome',
       'back', 'backend', 'bad', 'balance', 'bank', 'barista', 'barrier', 'base', 'basic', 'be', 'beat', 'beautiful', 'became', 'because', 'become', 'bed', 'been', 'before', 'begin', 'beginner', 'behind', 'believe', 'best', 'better', 'between', 'big', 'bit', 'blocker', 'blockers', 'board', 'book', 'bored', 'both', 'bottleneck', 'bowl', 'boy', 'break', 'breakfast', 'breakthrough', 'briefly', 'bring', 'brother', 'brush', 'bug', 'bugs', 'build', 'building', 'built', 'burger', 'bus', 'business', 'busy', 'but', 'buy', 'by',
       'call', 'called', 'calling', 'came', 'can', 'canada', 'cannot', 'car', 'carbon', 'card', 'care', 'career', 'case', 'cat', 'catch', 'catching', 'celsius', 'central', 'certain', 'certainly', 'challenge', 'challenges', 'chance', 'change', 'changes', 'chat', 'chatting', 'check', 'checked', 'checkout', 'child', 'children', 'chill', 'chilly', 'choice', 'choose', 'cinema', 'city', 'class', 'clean', 'clear', 'clears', 'climate', 'close', 'cloth', 'cloud', 'cloudy', 'coach', 'code', 'codebase', 'coding', 'coffee', 'cold', 'colleague', 'colleagues', 'color', 'come', 'comes', 'coming', 'common', 'communication', 'commute', 'commuting', 'companies', 'company', 'comparative', 'complete', 'completely', 'complex', 'complimentary', 'computer', 'concept', 'conduct', 'confidence', 'confident', 'connection', 'consequences', 'continue', 'continuous', 'control', 'conversation', 'conversations', 'cool', 'coordinating', 'correct', 'corrected', 'correction', 'cost', 'could', 'countries', 'country', 'couple', 'course', 'couch', 'coverage', 'create', 'cup', 'currency', 'current', 'currently', 'customer',
       'daily', 'dark', 'data', 'database', 'databases', 'day', 'days', 'debate', 'debates', 'debug', 'debugging', 'decade', 'decide', 'decision', 'decisions', 'decoupling', 'deep', 'deeper', 'deficit', 'definitely', 'degree', 'degrees', 'dependencies', 'depend', 'depends', 'deployment', 'describe', 'design', 'detail', 'details', 'develop', 'developer', 'developers', 'developing', 'development', 'devops', 'did', 'didnt', 'difference', 'different', 'difficult', 'dinner', 'direct', 'directly', 'disagree', 'discover', 'discovered', 'discovering', 'discuss', 'discussed', 'discussing', 'discussion', 'discussions', 'do', 'docker', 'doctor', 'documentation', 'does', 'doesnt', 'dog', 'dogs', 'doing', 'dollar', 'done', 'dont', 'door', 'doors', 'down', 'drink', 'drinking', 'drinks', 'drive', 'drivers', 'driving', 'du', 'during',
@@ -2717,7 +2717,7 @@ function initApp() {
       'machine', 'made', 'main', 'major', 'make', 'makes', 'making', 'man', 'manage', 'manager', 'many', 'market', 'markets', 'master', 'math', 'maths', 'matter', 'matters', 'may', 'maybe', 'me', 'mean', 'meaning', 'means', 'meant', 'media', 'meet', 'meeting', 'meetings', 'member', 'members', 'memory', 'men', 'merge', 'message', 'messages', 'metal', 'method', 'methods', 'microphone', 'middle', 'might', 'mind', 'mine', 'minimal', 'minute', 'minutes', 'miss', 'mistake', 'mistakes', 'mix', 'mode', 'model', 'modern', 'moment', 'monday', 'monetary', 'money', 'monolith', 'monolithic', 'month', 'months', 'more', 'morning', 'most', 'mostly', 'mother', 'motivate', 'motivated', 'motivates', 'motivation', 'mountain', 'mountains', 'move', 'movie', 'movies', 'mr', 'mrs', 'ms', 'much', 'music', 'must', 'my', 'myself',
       'name', 'names', 'natural', 'naturally', 'nature', 'near', 'nearby', 'nearly', 'necessary', 'need', 'needed', 'needs', 'network', 'never', 'new', 'news', 'next', 'nice', 'night', 'nine', 'no', 'nobody', 'none', 'normal', 'north', 'not', 'note', 'nothing', 'notice', 'noticed', 'now', 'number', 'numbers',
       'oatmeal', 'object', 'of', 'off', 'offer', 'office', 'often', 'oh', 'ok', 'okay', 'old', 'older', 'on', 'once', 'one', 'online', 'only', 'open', 'opens', 'opinion', 'opportunities', 'opportunity', 'optimize', 'optimizing', 'option', 'or', 'order', 'other', 'others', 'our', 'out', 'outdoors', 'outside', 'over', 'own',
-      'pack', 'page', 'paid', 'paper', 'parent', 'parents', 'park', 'part', 'particular', 'particularly', 'partner', 'partners', 'parts', 'party', 'pass', 'passionate', 'passport', 'past', 'pasta', 'path', 'pay', 'peace', 'peak', 'people', 'per', 'percent', 'perfect', 'performance', 'perhaps', 'period', 'person', 'personal', 'perspective', 'pet', 'pets', 'phone', 'photo', 'phrase', 'phrases', 'pick', 'picture', 'piece', 'pizza', 'place', 'places', 'plan', 'planned', 'planning', 'plans', 'plant', 'play', 'playing', 'please', 'plenty', 'plus', 'podcast', 'podcasts', 'point', 'points', 'policy', 'pool', 'poor', 'popular', 'position', 'positive', 'possibility', 'possible', 'power', 'powerful', 'practical', 'practice', 'practicing', 'prefer', 'prepare', 'preparing', 'present', 'president', 'pressure', 'pretty', 'previous', 'price', 'prices', 'primarily', 'principles', 'priorities', 'priority', 'private', 'probably', 'problem', 'problems', 'proceed', 'process', 'produce', 'producing', 'product', 'production', 'productive', 'productivity', 'professional', 'professor', 'program', 'programmer', 'programmers', 'programming', 'progress', 'project', 'projects', 'prompt', 'pronounce', 'pronunciation', 'protect', 'protectionism', 'protective', 'provide', 'provides', 'prs', 'public', 'pull', 'put', 'python',
+      'pack', 'page', 'paid', 'paper', 'parent', 'parents', 'park', 'part', 'particular', 'particularly', 'partner', 'partners', 'parts', 'party', 'pass', 'passionate', 'passport', 'past', 'pasta', 'path', 'pause', 'pay', 'peace', 'peak', 'people', 'per', 'percent', 'perfect', 'performance', 'perhaps', 'period', 'person', 'personal', 'perspective', 'pet', 'pets', 'phone', 'photo', 'phrase', 'phrases', 'pick', 'picture', 'piece', 'pizza', 'place', 'places', 'plan', 'planned', 'planning', 'plans', 'plant', 'play', 'playing', 'please', 'plenty', 'plus', 'podcast', 'podcasts', 'point', 'points', 'policy', 'pool', 'poor', 'popular', 'position', 'positive', 'possibility', 'possible', 'power', 'powerful', 'practical', 'practice', 'practicing', 'prefer', 'prepare', 'preparing', 'present', 'president', 'pressure', 'pretty', 'previous', 'price', 'prices', 'primarily', 'principles', 'priorities', 'priority', 'private', 'probably', 'problem', 'problems', 'proceed', 'process', 'produce', 'producing', 'product', 'production', 'productive', 'productivity', 'professional', 'professor', 'program', 'programmer', 'programmers', 'programming', 'progress', 'project', 'projects', 'prompt', 'pronounce', 'pronunciation', 'protect', 'protectionism', 'protective', 'provide', 'provides', 'prs', 'public', 'pull', 'put', 'python',
       'qa', 'quality', 'queries', 'query', 'question', 'questions', 'quick', 'quickly', 'quiet', 'quite', 'quiz', 'quota',
       'radio', 'rain', 'raining', 'rainy', 'rate', 'rates', 'rather', 'reach', 'read', 'reading', 'ready', 'real', 'really', 'reason', 'reasoning', 'rebase', 'receive', 'recently', 'recommend', 'red', 'reduce', 'refactor', 'refactored', 'refactoring', 'regular', 'related', 'relationship', 'relax', 'relaxing', 'release', 'reliable', 'remember', 'remote', 'remove', 'repeat', 'replace', 'reply', 'report', 'reproduce', 'request', 'requests', 'require', 'requirement', 'requirements', 'research', 'reservation', 'resilience', 'resilient', 'resource', 'resources', 'respond', 'response', 'rest', 'restaurant', 'result', 'results', 'return', 'review', 'ride', 'riding', 'right', 'risk', 'risks', 'road', 'robot', 'robots', 'rock', 'role', 'roleplay', 'room', 'routine', 'rule', 'rules', 'run', 'running', 'runs',
       'sad', 'safe', 'said', 'same', 'saturday', 'save', 'saved', 'saves', 'saw', 'say', 'saying', 'says', 'scale', 'scenario', 'school', 'science', 'scrum', 'search', 'season', 'second', 'seconds', 'section', 'security', 'see', 'seeing', 'seem', 'seems', 'seen', 'select', 'send', 'senior', 'sense', 'sent', 'sentence', 'sentences', 'series', 'serious', 'server', 'servers', 'service', 'services', 'set', 'seven', 'several', 'shall', 'share', 'sharing', 'she', 'short', 'should', 'show', 'shows', 'sick', 'side', 'simple', 'simply', 'since', 'single', 'sister', 'sit', 'site', 'situation', 'six', 'size', 'skill', 'skills', 'skipped', 'sleep', 'sleeping', 'sleepy', 'slightly', 'slow', 'slower', 'slowly', 'small', 'smalltalk', 'smartphone', 'smith', 'snack', 'snow', 'snowing', 'so', 'soccer', 'social', 'software', 'solid', 'solution', 'solutions', 'solve', 'solving', 'some', 'somebody', 'someone', 'something', 'sometimes', 'song', 'songs', 'soon', 'sorry', 'sort', 'sound', 'sounds', 'south', 'space', 'speak', 'speaking', 'speaks', 'special', 'specialize', 'specific', 'spend', 'spending', 'spent', 'split', 'spoken', 'sport', 'sports', 'spring', 'sprint', 'sql', 'staff', 'stage', 'stand', 'standard', 'stands', 'standup', 'start', 'started', 'starting', 'starts', 'state', 'statement', 'station', 'status', 'stay', 'staying', 'step', 'steps', 'still', 'stop', 'stories', 'story', 'straight', 'street', 'stressed', 'strong', 'structured', 'stuck', 'student', 'students', 'study', 'studying', 'stuff', 'style', 'subject', 'subtitles', 'subway', 'success', 'successful', 'such', 'suddenly', 'summer', 'sun', 'sunday', 'sunny', 'super', 'supply', 'support', 'sure', 'surplus', 'sushi', 'sustainability', 'switch', 'sync', 'synth', 'synthesizer', 'synthesizers', 'system', 'systems',
@@ -3597,6 +3597,74 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
         hasError = true;
         corrected = corrected.replace(/^(today|right\s+now)\s+is\s+/i, '$1, it is ');
         explanationParts.push('Englischer Satzbau: Bei Zeit- und Wetterangaben braucht man auf Englisch zwingend <strong>"it is"</strong> (es ist): z. B. <strong>"Today, it is ..."</strong> oder <strong>"Right now, it is ..."</strong>.');
+      }
+
+      // 4L. Häufige Deutsch-Englisch-Grammatikfehler ("I am agree", "go to home", "make a break", "in the internet", "he don't", "didn't went", "what you do", "since a long time")
+      if (/\b(i\s+am|i'm)\s+agree\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(i\s+am|i'm)\s+agree\b/gi, 'I agree');
+        explanationParts.push('Wichtige Regel: Man sagt auf Englisch einfach <strong>"I agree"</strong> — <strong>ohne</strong> <em>am</em> (niemals <em>"I am agree"</em>).');
+      } else if (/\b(you|we|they)\s+are\s+agree\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(you|we|they)\s+are\s+agree\b/gi, '$1 agree');
+        explanationParts.push('<em>"agree"</em> ist ein Vollverb: Man sagt <strong>"you/we/they agree"</strong> ohne <em>are</em>.');
+      } else if (/\b(he|she)\s+is\s+agree\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(he|she)\s+is\s+agree\b/gi, '$1 agrees');
+        explanationParts.push('Bei <em>he/she</em> heißt es <strong>"he/she agrees"</strong> ohne <em>is</em>.');
+      }
+
+      if (/\b(go|going|goes|went|come|comes|coming|came|drive|driving|walk|walking|arrive|arriving)\s+to\s+home\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(go|going|goes|went|come|comes|coming|came|drive|driving|walk|walking|arrive|arriving)\s+to\s+home\b/gi, '$1 home');
+        explanationParts.push('Vor <strong>"home"</strong> bei Bewegungsverben steht im Englischen kein <em>"to"</em>: Man sagt einfach <strong>"go home"</strong> / <strong>"come home"</strong>.');
+      }
+
+      if (/\b(make|making|made)\s+(a\s+)?(break|pause)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected
+          .replace(/\bmake\s+(a\s+)?(break|pause)\b/gi, 'take a break')
+          .replace(/\bmaking\s+(a\s+)?(break|pause)\b/gi, 'taking a break')
+          .replace(/\bmade\s+(a\s+)?(break|pause)\b/gi, 'took a break');
+        explanationParts.push('Wortverbindung: Auf Englisch sagt man <strong>"take a break"</strong> (= eine Pause machen), nicht <em>"make a break"</em>.');
+      }
+
+      if (/\bin\s+the\s+internet\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bin\s+the\s+internet\b/gi, 'on the internet');
+        explanationParts.push('Präposition: Im Englischen sagt man immer <strong>"on the internet"</strong> (nicht <em>"in the internet"</em>).');
+      }
+
+      if (/\b(he|she|it)\s+(don'?t|do\s+not)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(he|she|it)\s+(don'?t|do\s+not)\b/gi, (_, subj) => `${subj} doesn't`);
+        explanationParts.push('3. Person Einzahl: Bei <strong>he / she / it</strong> nutzt man <strong>"doesn\'t"</strong> statt <em>"don\'t"</em> (z. B. <strong>"He doesn\'t know"</strong>).');
+      }
+
+      const irregularPastToBase = {
+        went: 'go', had: 'have', saw: 'see', came: 'come', made: 'make',
+        did: 'do', bought: 'buy', wrote: 'write', spoke: 'speak', took: 'take', got: 'get'
+      };
+      if (/\b(didn'?t|did\s+not)\s+(went|had|saw|came|made|did|bought|wrote|spoke|took|got)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\b(didn'?t|did\s+not)\s+(went|had|saw|came|made|did|bought|wrote|spoke|took|got)\b/gi, (_, neg, v) => {
+          return `${neg} ${irregularPastToBase[v.toLowerCase()] || v}`;
+        });
+        explanationParts.push('Vergangenheit mit <em>didn\'t</em>: Nach <strong>didn\'t</strong> steht immer die Grundform (z. B. <strong>"I didn\'t go"</strong>, nicht <em>"I didn\'t went"</em>).');
+      }
+
+      if (/(^|[.!?]\s+)(what|where|when|why|how)\s+(you|we|they)\s+(do|live|work|say|think|mean|want|need|like|learn|study|go|start|eat|drink)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/(^|[.!?]\s+)(what|where|when|why|how)\s+(you|we|they)\s+(do|live|work|say|think|mean|want|need|like|learn|study|go|start|eat|drink)\b/gi, (_, lead, qWord, subj, verb) => {
+          return `${lead}${qWord} do ${subj} ${verb}`;
+        });
+        explanationParts.push('Fragebildung mit <strong>do</strong>: Im Englischen steht bei Fragen das Hilfsverb <em>do</em> vor dem Subjekt (z. B. <strong>"What do you do?"</strong> / <strong>"Where do you live?"</strong>).');
+      }
+
+      if (/\bsince\s+(a\s+long\s+time|some\s+time|ages|years|months)\b/i.test(corrected)) {
+        hasError = true;
+        corrected = corrected.replace(/\bsince\s+(a\s+long\s+time|some\s+time|ages|years|months)\b/gi, 'for $1');
+        explanationParts.push('<strong>Since vs. For:</strong> Bei einer Zeitdauer sagt man <strong>"for a long time"</strong> (nicht <em>"since a long time"</em>).');
       }
 
       const checkRuleLower = corrected.toLowerCase();
@@ -4632,40 +4700,52 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
       const continuations = [
         {
           id: 'anti_repeat_1',
-          en: `Got it${this.salutation()}! Let's take the next step in our conversation: Are you going to spend most of today working with software and code, or learning something new?`,
-          de: `Alles klar${this.salutation()}! Lass uns direkt einen Schritt weitergehen: Wirst du heute hauptsächlich mit Software und Code arbeiten, oder etwas Neues lernen?`,
+          en: `Got it${this.salutation()}! Helpful everyday phrase for you: "That makes sense!" [thät meyks sens] (= Das ergibt Sinn!). You can use this anytime in a conversation when you agree with someone.`,
+          de: `Alles klar${this.salutation()}! Nützlicher Alltagssatz für dich: **"That makes sense!"** \`[thät meyks sens]\` (= *Das ergibt Sinn!*). Den kannst du im Gespräch immer nutzen, wenn dir etwas einleuchtet.`,
           suggestions: [
-            'Today I am working on my software project.',
-            'I want to practice a tech conversation!',
-            'Give me another fun topic idea!'
+            'That makes sense, thank you!',
+            'Can you give me an example sentence for work?',
+            'Let us practice another topic.'
           ]
         },
         {
           id: 'anti_repeat_2',
-          en: `That makes total sense${this.salutation()}! Let's try a mini challenge: Describe one thing you see around you right now in one simple English sentence!`,
-          de: `Das macht absolut Sinn${this.salutation()}! Lass uns eine kleine Mini-Aufgabe machen: Beschreibe eine Sache, die du gerade um dich herum siehst, in einem einfachen englischen Satz!`,
+          en: `Good to know${this.salutation()}! Quick mini-tip: On the go or in IT, people often say "I am on my way" [ai äm on mai wey] (= Ich bin auf dem Weg) or "I will take care of it" (= Ich kümmere mich darum). Feel free to write your next sentence whenever you are ready.`,
+          de: `Gut zu wissen${this.salutation()}! Kurzer Praxistipp: Unterwegs oder im Job sagt man oft **"I am on my way"** \`[ai äm on mai wey]\` (= *Ich bin unterwegs*) oder **"I will take care of it"** (= *Ich kümmere mich darum*). Schreib mir einfach deinen nächsten Satz, sobald du möchtest.`,
           suggestions: [
-            'I see many people looking at their smartphones.',
-            'I am sitting near the window and drinking coffee.',
-            'Give me a new conversation task!'
+            'I am on my way to work right now.',
+            'I will take care of that software issue today.',
+            'Give me another helpful English phrase.'
           ]
         },
         {
           id: 'anti_repeat_3',
-          en: `Sounds good${this.salutation()}! Tell me about your plans for the weekend, or ask me any question about English or daily life!`,
-          de: `Klingt gut${this.salutation()}! Erzähl mir von deinen Plänen fürs Wochenende oder stell mir einfach eine Frage über Englisch oder den Alltag!`,
+          en: `Sounds good${this.salutation()}! Useful grammar reminder: After "to" we always use the base verb without -ing (e.g., "I try to speak", NOT "try to speaking"). Try writing a short sentence about your day or job and I will check it for you.`,
+          de: `Klingt gut${this.salutation()}! Kurze Grammatik-Erinnerung: Nach **"to"** steht im Englischen immer die Grundform ohne *-ing* (z. B. **"I try to speak"**, nicht *„try to speaking“*). Schreib gern einfach einen kurzen Satz über deinen Tag oder Job – ich prüfe ihn direkt für dich.`,
           suggestions: [
-            'On the weekend, I want to relax and practice coding.',
-            'What is your favorite food in London?',
-            'Teach me two useful everyday English phrases!'
+            'Today I want to speak English without pressure.',
+            'How do you say "Feierabend" in English?',
+            'Tell me a useful False Friend tip!'
+          ]
+        },
+        {
+          id: 'anti_repeat_4',
+          en: `Nice${this.salutation()}! Here is a polite conversation helper: "Could you explain that in simpler words?" (= Könntest du das einfacher erklären?). You can write to me in English or German anytime — no rush.`,
+          de: `Prima${this.salutation()}! Hier ist ein höflicher Gesprächs-Helfer: **"Could you explain that in simpler words?"** (= *Könntest du das einfacher erklären?*). Du kannst mir jederzeit auf Englisch oder Deutsch schreiben – ganz ohne Druck.`,
+          suggestions: [
+            'Could you explain that in simpler words?',
+            'Tell me something interesting about IT English.',
+            'I want to write a few sentences for correction.'
           ]
         }
       ];
-      const pick = continuations[(this.state.turnCount || 0) % continuations.length];
-      return {
-        ...pick,
-        id: `${pick.id}_${this.state.turnCount || 0}`
-      };
+      const unused = continuations.filter((c) => !this.state.usedResponseKeys.has(c.id) && c.id !== this.state.lastPartnerReplyId);
+      const pool = unused.length > 0 ? unused : continuations.filter((c) => c.id !== this.state.lastPartnerReplyId);
+      const pick = pool[(this.state.turnCount || 0) % pool.length] || continuations[0];
+      if (pick && pick.id) {
+        this.state.usedResponseKeys.add(pick.id);
+      }
+      return pick;
     },
 
     // Antwort-Katalog mit Dutzenden dynamischen Antwort-Zweigen
@@ -4976,12 +5056,12 @@ Das Mikrofon hat <em>"Boy Is Mine speaking was"</em> verstanden. Wenn du fragen 
           },
           {
             id: 'beg_chat_4',
-            en: 'Every conversation helps build your English fluency{name}! What is your favorite way to learn new things?',
-            de: 'Jedes Gespräch verbessert deine Sprachflüssigkeit{name}! Wie lernst du am liebsten Neues?',
+            en: 'Here are two super handy expressions{name}: 1. "By the way" [bai the wey] (= Übrigens) and 2. "No worries!" [noh WÖR-ihs] (= Kein Problem!). Whenever you write a sentence, I will help you polish it.',
+            de: 'Hier sind zwei super praktische Ausdrücke{name}: 1. **"By the way"** \`[bai the wey]\` (= *Übrigens*) und 2. **"No worries!"** \`[noh WÖR-ihs]\` (= *Kein Problem!*). Schreib mir einfach drauflos – ich feile bei jedem Satz mit.',
             suggestions: [
-              'I like practical conversations and exercises.',
-              'Listening to English music and podcasts helps me a lot.',
-              'I learn best by practicing a few minutes every day.'
+              'By the way, how do I say "Feierabend" in English?',
+              'No worries, I will keep practicing!',
+              'Can you check my next sentence?'
             ]
           }
         ],
@@ -6524,42 +6604,64 @@ ${cleanTip}`,
         };
       }
 
+      // 16b. User bittet darum, weniger Fragen zu stellen und mehr zu erklären/korrigieren
+      if (/\b(nicht\s+(immer\s+)?nur\s+fragen|keine\s+fragen|weniger\s+fragen|stop\s+asking|don'?t\s+(just\s+)?ask|always\s+asking|immer\s+(wieder\s+)?(dieselbe|die\s+gleiche)\s+frage|st[aä]ndig\s+gefragt|nervt|[aä]rgerlich)\b/i.test(rawInput)) {
+        return {
+          id: 'intent_less_questions_more_teaching',
+          isDirectCoaching: true,
+          en: `Good point${this.salutation()}, let's switch gears! From now on I will ask fewer questions and focus more on explaining useful English phrases and correcting your sentences directly. Quick expression: "Let's take a different approach!" (= Gehen wir es anders an!). Just write any thought or German sentence whenever you like.`,
+          de: `Guter Punkt${this.salutation()} — das ändere ich sofort! Ab jetzt stelle ich dir weniger Fragen und erkläre dafür gezielt nützliche englische Formulierungen und korrigiere deine Sätze direkt mit Tipps.\n💡 **Nützlicher Satz:** *"Let's take a different approach!"* (= *Lass es uns anders angehen!*).\nSchreib mir einfach irgendeinen Gedanken oder deutschen Satz, den wir gemeinsam auf Englisch formulieren sollen.`,
+          suggestions: [
+            'By the way, how do you say "Ich habe heute wenig Zeit" in English?',
+            'I am agree and now I go to home.',
+            'Give me a useful IT English tip!'
+          ]
+        };
+      }
+
       // 17. Short Affirmations ONLY when standalone ("yes", "no", "okay", "cool", "super", "genau", "danke")
       const trimmedNormAffirm = norm.replace(/[.!?,\s]+$/g, '').trim();
       if (/^(yes|yeah|yep|sure|ok|okay|cool|super|great|thanks|thank you|danke|genau|ja|nein|no|alright|all right|sounds good|good idea|alles klar|super danke)$/i.test(trimmedNormAffirm)) {
         const affirmNextPrompts = [
           {
             id: 'intent_short_affirmation_1',
-            en: `Awesome${this.salutation()}! Let's jump right into a topic: Tell me about one thing you are working on or learning this week!`,
-            de: `Klasse${this.salutation()}! Lass uns direkt mit einem Thema loslegen: Erzähl mir von einer Sache, an der du diese Woche arbeitest oder die du gerade lernst!`,
+            en: `Awesome${this.salutation()}! Quick useful phrase: "Let's get started!" (= Lass uns loslegen!). Write any sentence you want to practice in English or German — I will check and explain it right away.`,
+            de: `Klasse${this.salutation()}! Nützlicher Satz für den Start: **"Let's get started!"** (= *Lass uns loslegen!*). Schreib mir einfach einen Satz auf Englisch oder Deutsch, und ich korrigiere und erkläre ihn dir direkt.`,
             suggestions: [
-              'I am learning English and practicing software development.',
+              'I am practicing software development today.',
               'Give me a concrete topic idea to practice!',
               'Can you teach me two useful words?'
             ]
           },
           {
             id: 'intent_short_affirmation_2',
-            en: `Great${this.salutation()}! Here is a quick question for our conversation: How do you usually spend your mornings before work or study?`,
-            de: `Super${this.salutation()}! Hier ist eine kurze Gesprächsfrage für dich: Wie verbringst du normalerweise deinen Morgen vor der Arbeit oder dem Lernen?`,
+            en: `Great${this.salutation()}! Handy morning expression: "I am getting ready for work" (= Ich mache mich für die Arbeit fertig) or "I am on the train" (= Ich sitze im Zug). Feel free to try a sentence of your own!`,
+            de: `Super${this.salutation()}! Praktische Alltagssätze: **"I am getting ready for work"** (= *Ich mache mich für die Arbeit fertig*) oder **"I am on the train"** (= *Ich bin im Zug*). Probier gerne direkt einen eigenen Satz aus!`,
             suggestions: [
               'I drink a cup of coffee and go by train.',
-              'I listen to music or read messages on my phone.',
+              'Today I work on my software project.',
               'Give me a different topic or mini-task!'
             ]
           },
           {
             id: 'intent_short_affirmation_3',
-            en: `Perfect${this.salutation()}! Let's try a mini challenge: Write one simple English sentence about your favorite hobby or food!`,
-            de: `Perfekt${this.salutation()}! Lass uns eine kleine Aufgabe machen: Schreib mir einen einfachen englischen Satz über dein Lieblingshobby oder Lieblingsessen!`,
+            en: `Perfect${this.salutation()}! Let's practice writing together: Send me a simple English or German sentence about your day, work, or hobby and I will polish it with pronunciation tips.`,
+            de: `Perfekt${this.salutation()}! Schreib mir einfach einen kurzen englischen oder deutschen Satz über deinen Tag, deine Arbeit oder dein Hobby – ich feile mit dir daran und gebe dir Aussprache-Tipps.`,
             suggestions: [
-              'My favorite food is pizza and I also love coffee.',
               'In my free time, I enjoy programming and music.',
-              'Let us talk about IT and software issues.'
+              'Let us talk about IT and software issues.',
+              'Tell me a common German-English mistake to avoid!'
             ]
           }
         ];
-        return affirmNextPrompts[(this.state.turnCount || 0) % affirmNextPrompts.length];
+        let unusedAffirm = affirmNextPrompts.filter((a) => !this.state.usedResponseKeys.has(a.id) && a.id !== this.state.lastPartnerReplyId);
+        if (unusedAffirm.length === 0) {
+          affirmNextPrompts.forEach((a) => this.state.usedResponseKeys.delete(a.id));
+          unusedAffirm = affirmNextPrompts.filter((a) => a.id !== this.state.lastPartnerReplyId);
+        }
+        const chosenAffirm = unusedAffirm[0] || affirmNextPrompts[0];
+        this.state.usedResponseKeys.add(chosenAffirm.id);
+        return chosenAffirm;
       }
 
       // 18. Asking "How are you? / How are you doing?"
@@ -7217,202 +7319,301 @@ ${cleanTip}`,
         return chosenSw;
       }
 
-      // Motivation & tägliches Lernen
+      // Motivation & tägliches Lernen (ohne endlose Wiederholungsfragen!)
       if (/\b(motivation|motivate|motivated|something\s+new\s+every\s+day|every\s+day\s+something\s+new|study\s+every\s+day|learn\s+every\s+day)\b/i.test(lower)) {
-        return {
-          id: 'discuss_motivation_daily_' + this.state.turnCount,
-          en: `Studying something new every single day is the best motivation there is${this.salutation()}! And do not worry: I check every sentence you write and show you a correction suggestion right below your message whenever something can be improved. What is one new thing you learned or worked on this week?`,
-          de: `Jeden Tag etwas Neues zu lernen ist die allerbeste Motivation${this.salutation()}! Und verlass dich darauf: Ich prüfe automatisch jeden deiner Sätze und zeige dir direkt unter deiner Nachricht einen klaren **Korrektur-Vorschlag** mit Tipps. Was ist eine neue Sache, die du diese Woche gelernt hast?`,
-          suggestions: [
-            'This week I practiced software development and English.',
-            'I am learning new vocabulary step by step every day.',
-            'Give me a concrete topic or mini-task to practice!'
-          ]
-        };
+        const motivationPool = [
+          {
+            id: 'discuss_motivation_daily_1',
+            en: `Studying something new every single day is the best motivation there is${this.salutation()}! And do not worry: I check every sentence you write and show you a clear correction suggestion right below your message. Useful English phrase for this: "Step by step, consistency pays off!" (= Schritt für Schritt zahlt sich Dranbleiben aus!).`,
+            de: `Jeden Tag etwas Neues zu lernen ist die allerbeste Motivation${this.salutation()}! Verlass dich darauf: Ich prüfe automatisch jeden deiner Sätze und zeige dir direkt einen klaren **Korrektur-Vorschlag** mit Tipps.\n💡 **Englischer Ausdruck:** *"Step by step, consistency pays off!"* (= *Schritt für Schritt zahlt sich Konsequenz aus!*).`,
+            suggestions: [
+              'I practiced software development and English today.',
+              'Give me a concrete topic or mini-task to practice!',
+              'Teach me another useful everyday English phrase.'
+            ]
+          },
+          {
+            id: 'discuss_motivation_daily_2',
+            en: `Keeping up a daily habit makes a huge difference${this.salutation()}! In English, we say "Practice makes progress" (= Übung sorgt für Fortschritt) — much friendlier than "Practice makes perfect". Send your next thought anytime!`,
+            de: `Eine tägliche Lern-Gewohnheit macht einen riesigen Unterschied${this.salutation()}! Auf Englisch sagt man gern **"Practice makes progress"** (= *Übung bringt Fortschritt*) – viel entspannter als perfekt sein zu müssen. Schreib einfach deinen nächsten Gedanken!`,
+            suggestions: [
+              'I want to write a few sentences about my job.',
+              'Teach me a helpful IT English expression.',
+              'Let us continue our conversation!'
+            ]
+          }
+        ];
+        const unusedMot = motivationPool.filter((m) => !this.state.usedResponseKeys.has(m.id));
+        if (unusedMot.length > 0) {
+          this.state.usedResponseKeys.add(unusedMot[0].id);
+          return unusedMot[0];
+        }
       }
 
       // Wie ein echter Ansprechpartner auf Tageszeit (Morgen/Abend), Meinungen, Argumente, Alltagsthemen und Aussagen eingehen und weiterdiskutieren!
       if (/\b(early\s+in\s+the\s+morning|early\s+morning|in\s+the\s+morning|this\s+morning|earley|mornig|morning)\b/i.test(lower)) {
         const morningReplies = [
           {
-            en: `Yes, it is early in the morning${this.salutation()}! Starting your day by talking and practicing English with me is a wonderful habit. Did you sleep well, and have you had a cup of coffee or breakfast yet?`,
-            de: `Ja, es ist früh am Morgen${this.salutation()}! Deinen Tag direkt mit unserem Gespräch auf Englisch zu starten, ist eine tolle Gewohnheit. Hast du gut geschlafen, und hattest du schon eine Tasse Kaffee oder Frühstück?`,
+            id: 'discuss_morning_time_1',
+            en: `Yes, it is early in the morning${this.salutation()}! Starting your day by practicing English with me is a wonderful habit. Useful morning phrase: "I need a strong coffee first!" (= Ich brauche erst mal einen starken Kaffee!).`,
+            de: `Ja, es ist früh am Morgen${this.salutation()}! Deinen Tag direkt mit Englisch zu starten ist eine tolle Gewohnheit. Praktischer Satz für morgens: **"I need a strong coffee first!"** (= *Ich brauche zuerst einen starken Kaffee!*).`,
             suggestions: [
-              'Yes, I slept well and I am drinking a cup of coffee now.',
+              'Yes, I am drinking a cup of coffee right now.',
               'I am still a little tired, but ready to practice English!',
-              'What is a typical English breakfast?'
+              'How do you say "Ich bin ausgeschlafen" in English?'
             ]
           },
           {
-            en: `Good morning${this.salutation()}! Early in the morning, the mind is fresh and ready to learn new things. What are your plans for today?`,
-            de: `Guten Morgen${this.salutation()}! Früh am Morgen ist der Kopf noch ganz frisch für neue Dinge. Was hast du dir für heute vorgenommen?`,
+            id: 'discuss_morning_time_2',
+            en: `Good morning${this.salutation()}! Early in the morning, the mind is fresh for new ideas. Note on English grammar: we say "in the morning", NEVER "at morning" or "on the morning".`,
+            de: `Guten Morgen${this.salutation()}! Früh am Morgen ist der Kopf noch schön frisch. Kleiner Grammatik-Tipp dazu: Auf Englisch heißt es immer **"in the morning"** (nicht *„at morning“*).`,
             suggestions: [
-              'Today I want to practice my English and work on my projects.',
+              'Today I want to practice English and work on my projects.',
               'I have a busy day ahead of me.',
-              'Teach me two useful English words for this morning!'
+              'Teach me two more everyday phrases!'
             ]
           }
         ];
-        return {
-          id: 'discuss_morning_time_' + this.state.turnCount,
-          ...morningReplies[(this.state.turnCount - 1) % morningReplies.length]
-        };
+        const unusedMorning = morningReplies.filter((m) => !this.state.usedResponseKeys.has(m.id));
+        if (unusedMorning.length > 0) {
+          this.state.usedResponseKeys.add(unusedMorning[0].id);
+          return unusedMorning[0];
+        }
       }
 
       if (/\b(in\s+the\s+evening|this\s+evening|evening|evning|afternoon|late\s+at\s+night|tonight)\b/i.test(lower)) {
-        return {
-          id: 'discuss_evening_time_' + this.state.turnCount,
-          en: `Yes${this.salutation()}! How was your day so far, and how do you like to relax in the evening?`,
-          de: `Ja${this.salutation()}! Wie war dein Tag bisher, und wie entspannst du dich am liebsten am Abend?`,
-          suggestions: [
-            'I had a good day, and now I am relaxing at home.',
-            'In the evening, I like listening to music or watching a movie.',
-            'Let us chat a bit in English to finish the day!'
-          ]
-        };
+        const eveningKey = 'discuss_evening_time_1';
+        if (!this.state.usedResponseKeys.has(eveningKey)) {
+          this.state.usedResponseKeys.add(eveningKey);
+          return {
+            id: eveningKey,
+            en: `Nice${this.salutation()}! Useful evening phrases in English: "I am calling it a day" (= Ich mache Feierabend) and "I am winding down" (= Ich komme zur Ruhe). Feel free to tell me how your evening looks!`,
+            de: `Schön${this.salutation()}! Praktische Sätze für den Abend: **"I am calling it a day"** (= *Ich mache Feierabend*) und **"I am winding down"** (= *Ich fahre langsam herunter*). Erzähl mir gern, was bei dir heute Abend ansteht!`,
+            suggestions: [
+              'I called it a day and now I am relaxing at home.',
+              'In the evening, I like listening to music or watching a movie.',
+              'Let us chat a bit in English to finish the day!'
+            ]
+          };
+        }
       }
 
       if (/\b(artificial\s+intelligence|\bai\b|robot|robots|future|technology|tech|automation|chatgpt|machine\s+learning)\b/i.test(lower)) {
         const aiDiscussions = [
           {
-            en: `Artificial intelligence and modern technology are fascinating topics${this.salutation()}! In my view, AI is a powerful tool that helps developers and learners work much faster. Do you see AI more as a helpful partner or a risk for jobs?`,
-            de: `Künstliche Intelligenz und moderne Technik sind faszinierende Themen${this.salutation()}! Meiner Meinung nach ist KI ein starkes Werkzeug, das Entwicklern und Lernenden enorm hilft. Siehst du KI eher als hilfreichen Partner oder als Risiko für Jobs?`,
+            id: 'discuss_ai_tech_1',
+            en: `Artificial intelligence and modern technology are fascinating topics${this.salutation()}! Useful tech phrase: "AI speeds up my workflow" (= KI beschleunigt meinen Arbeitsablauf). Do you see AI more as a helpful partner or a risk for jobs?`,
+            de: `Künstliche Intelligenz und moderne Technik sind spannende Themen${this.salutation()}! Praktischer Tech-Satz: **"AI speeds up my workflow"** (= *KI beschleunigt meinen Arbeitsablauf*). Siehst du KI eher als Partner oder Risiko?`,
             suggestions: [
               'I see AI as a helpful partner that saves a lot of time.',
               'I think AI will change many jobs, so we must keep learning.',
-              'AI helps me learn English and write better code every day.'
+              'AI helps me write better code and better English.'
             ]
           },
           {
-            en: `That is a great point about technology${this.salutation()}! Technology is evolving so quickly right now. Which technology or tool do you use most in your daily life?`,
-            de: `Das ist ein super Punkt zum Thema Technik${this.salutation()}! Die Technologie entwickelt sich gerade rasant weiter. Welche Technik oder welches Tool nutzt du in deinem Alltag am meisten?`,
+            id: 'discuss_ai_tech_2',
+            en: `That is a great point about technology${this.salutation()}! In English IT teams, you often hear: "Let's test this tool in practice" (= Probieren wir das Tool in der Praxis aus).`,
+            de: `Ein guter Punkt zum Thema Technik${this.salutation()}! In internationalen IT-Teams hört man oft: **"Let's test this tool in practice"** (= *Testen wir das Tool in der Praxis*).`,
             suggestions: [
-              'I use my smartphone and computer every single day.',
-              'I use AI tools and coding editors for my projects.',
-              'What technology excites you the most right now?'
+              'I use my smartphone and coding editor every day.',
+              'Teach me 3 useful IT English verbs.',
+              'Let us switch to another topic!'
             ]
           }
         ];
-        return {
-          id: 'discuss_ai_tech_' + this.state.turnCount,
-          ...aiDiscussions[(this.state.turnCount - 1) % aiDiscussions.length]
-        };
+        const unusedAi = aiDiscussions.filter((a) => !this.state.usedResponseKeys.has(a.id));
+        if (unusedAi.length > 0) {
+          this.state.usedResponseKeys.add(unusedAi[0].id);
+          return unusedAi[0];
+        }
       }
 
       if (/\b(home\s*office|remote\s*work|working\s+from\s+home|office|colleagues|workplace|commute|pendeln|büro)\b/i.test(lower)) {
         const workDiscussions = [
           {
-            en: `That is a very good argument${this.salutation()}! Working from home gives you peace, quiet, and zero commute time, while the office is great for direct teamwork. If you could choose freely, how many days per week would you work from home?`,
-            de: `Das ist ein sehr gutes Argument${this.salutation()}! Homeoffice spart den Arbeitsweg und bietet Ruhe, während das Büro toll für direkten Team-Austausch ist. Wenn du frei wählen könntest: Wie viele Tage pro Woche würdest du von zu Hause arbeiten?`,
+            id: 'discuss_work_life_1',
+            en: `That is a very practical point${this.salutation()}! Important English tip: Germans often say "Homeoffice", but native speakers say "working from home" or "remote work" (NOT "home office" for working at home!).`,
+            de: `Ein wichtiger Alltags- und Job-Tipp${this.salutation()}: Im Deutschen sagt man *„Homeoffice“*, aber auf echtem Englisch sagt man **"working from home"** oder **"remote work"** (nicht *„home office“*!).`,
             suggestions: [
-              'I would work from home three or four days a week.',
-              'I prefer 100 percent remote work because I can focus better.',
-              'I like going to the office twice a week to meet my team.'
+              'I prefer working from home three days a week.',
+              'I like going to the office to meet my colleagues.',
+              'Tell me another German-English False Friend!'
             ]
           },
           {
-            en: `I completely understand your perspective${this.salutation()}! A good work-life balance makes a huge difference for productivity and happiness. What is most important to you in a good job?`,
-            de: `Ich verstehe deine Sichtweise vollkommen${this.salutation()}! Eine gute Work-Life-Balance macht einen riesigen Unterschied für Produktivität und Zufriedenheit. Was ist dir bei einem guten Job am wichtigsten?`,
+            id: 'discuss_work_life_2',
+            en: `A good work-life balance makes a huge difference${this.salutation()}! Useful office expression: "Let's catch up tomorrow" (= Lass uns morgen kurz austauschen / quatschen).`,
+            de: `Eine gute Work-Life-Balance macht viel aus${this.salutation()}! Nützlicher Büro-Ausdruck: **"Let's catch up tomorrow"** (= *Lass uns morgen kurz austauschen*).`,
             suggestions: [
-              'Friendly colleagues and interesting tasks are most important to me.',
-              'Flexibility and continuous learning are my top priorities.',
-              'Good communication and fair teamwork matter most.'
+              'Friendly colleagues and clear communication matter most to me.',
+              'Flexibility and remote work are great benefits.',
+              'Give me another realistic office sentence!'
             ]
           }
         ];
-        return {
-          id: 'discuss_work_life_' + this.state.turnCount,
-          ...workDiscussions[(this.state.turnCount - 1) % workDiscussions.length]
-        };
+        const unusedWork = workDiscussions.filter((w) => !this.state.usedResponseKeys.has(w.id));
+        if (unusedWork.length > 0) {
+          this.state.usedResponseKeys.add(unusedWork[0].id);
+          return unusedWork[0];
+        }
       }
 
       if (/\b(movie|movies|film|films|series|netflix|cinema|watch|watching|game|games|gaming|sport|sports|fitness|gym|football|soccer)\b/i.test(lower)) {
-        return {
-          id: 'discuss_entertainment_' + this.state.turnCount,
-          en: `That sounds like a great way to spend your free time${this.salutation()}! Watching movies or series in English is also a fantastic trick to train your listening skills naturally. Have you ever tried watching a movie or series in English?`,
-          de: `Das klingt nach einer tollen Freizeitbeschäftigung${this.salutation()}! Filme oder Serien auf Englisch zu schauen ist übrigens auch ein genialer Trick, um das Hörverständnis ganz nebenbei zu trainieren. Hast du schon mal einen Film oder eine Serie auf Englisch geschaut?`,
-          suggestions: [
-            'Yes, I sometimes watch movies in English with subtitles.',
-            'Not yet, but I want to try it with my favorite series!',
-            'What kind of movies or stories do you recommend?'
-          ]
-        };
+        const entKey = 'discuss_entertainment_1';
+        if (!this.state.usedResponseKeys.has(entKey)) {
+          this.state.usedResponseKeys.add(entKey);
+          return {
+            id: entKey,
+            en: `That sounds like a great way to spend your free time${this.salutation()}! Fun tip: Turning on English subtitles ("subtitles" [SAB-tai-töls]) while watching a series helps your ear pick up natural phrasing automatically.`,
+            de: `Das klingt nach einer tollen Freizeitbeschäftigung${this.salutation()}! Tipp: Bei Filmen oder Serien englische **"subtitles"** \`[SAB-tai-töls]\` (= *Untertitel*) einzuschalten trainiert das Sprachgefühl ganz nebenbei.`,
+            suggestions: [
+              'Yes, I sometimes watch movies in English with subtitles.',
+              'I prefer sports and going outside in my free time.',
+              'What kind of stories do you have in the Hörtexte tab?'
+            ]
+          };
+        }
       }
 
       if (/\b(family|friends?|parents|children|kids|wife|husband|partner|brother|sister|weekend|travel|vacation|holiday|country|countries|city)\b/i.test(lower)) {
-        return {
-          id: 'discuss_life_social_' + this.state.turnCount,
-          en: `Spending quality time with family and friends or discovering new places is so valuable${this.salutation()}! If you could travel to any English-speaking country tomorrow, where would you love to go and why?`,
-          de: `Schöne Zeit mit Familie und Freunden zu verbringen oder neue Orte zu entdecken ist unbezahlbar${this.salutation()}! Wenn du morgen in ein beliebiges englischsprachiges Land reisen könntest – wohin würdest du am liebsten reisen und warum?`,
-          suggestions: [
-            'I would love to visit London and explore the city.',
-            'I want to travel to the USA or Canada to see the nature.',
-            'Australia or Ireland would be an amazing adventure!'
-          ]
-        };
+        const famKey = 'discuss_life_social_1';
+        if (!this.state.usedResponseKeys.has(famKey)) {
+          this.state.usedResponseKeys.add(famKey);
+          return {
+            id: famKey,
+            en: `Spending quality time with family and friends or traveling is wonderful${this.salutation()}! Quick grammar tip: We say "on the weekend" (US) or "at the weekend" (UK) — never "in the weekend".`,
+            de: `Zeit mit Familie und Freunden zu verbringen oder zu reisen ist wunderbar${this.salutation()}! Kurzer Grammatik-Tipp: Man sagt **"on the weekend"** (oder britisch *"at the weekend"*), niemals *„in the weekend“*.`,
+            suggestions: [
+              'On the weekend, I spend time with my family.',
+              'I would love to visit London or Ireland one day.',
+              'Teach me another helpful travel phrase!'
+            ]
+          };
+        }
       }
 
       if (/\b(i\s+think|in\s+my\s+opinion|i\s+believe|i\s+agree|i\s+disagree|i\s+prefer|because|for\s+me|advantage|challenge|definitely|actually|opportunity)\b/i.test(lower)) {
         const opinionReplies = [
           {
-            en: `I really like how you expressed your opinion${this.salutation()}! Using words like "because", "I think", or "I prefer" makes your English sound very natural and fluent. Tell me more: Why is that aspect particularly important to you?`,
-            de: `Mir gefällt sehr, wie klar du deine Meinung ausgedrückt hast${this.salutation()}! Wörter wie *„because“*, *„I think“* oder *„I prefer“* lassen dein Englisch total natürlich und flüssig klingen. Erzähl mir noch etwas mehr: Warum ist dir dieser Punkt besonders wichtig?`,
+            id: 'discuss_opinion_1',
+            en: `I really like how you expressed your opinion${this.salutation()}! Using connectors like "because", "I think", or "in my view" makes your English sound natural. Careful with one classic trap: "I agree" is always WITHOUT "am" (never "I am agree"!).`,
+            de: `Mir gefällt sehr, wie klar du deine Meinung ausgedrückt hast${this.salutation()}! Wörter wie *„because“*, *„I think“* oder *„in my view“* klingen sehr natürlich. Kleiner Tipp gegen eine klassische Falle: Man sagt immer **"I agree"** – **ohne** *"am"* (niemals *„I am agree“*!).`,
             suggestions: [
-              'Because it helps me reach my personal and professional goals.',
-              'It makes everyday life much easier and more enjoyable.',
-              'What is your perspective on this topic?'
+              'I completely agree with that rule!',
+              'In my view, clear English helps in everyday life.',
+              'Tell me another typical German-English trap!'
             ]
           },
           {
-            en: `That is a very strong and thoughtful point${this.salutation()}! I completely agree with your reasoning. If we look at the future, how do you think this will develop in the next few years?`,
-            de: `Das ist ein sehr starker und durchdachter Punkt${this.salutation()}! Ich stimme deiner Begründung voll zu. Wenn wir in die Zukunft blicken: Wie wird sich das deiner Meinung nach in den nächsten Jahren entwickeln?`,
+            id: 'discuss_opinion_2',
+            en: `That is a thoughtful point${this.salutation()}! Another useful phrase to share your view smoothly is "From my perspective..." (= Aus meiner Sicht...) or "That sounds reasonable" (= Das klingt vernünftig).`,
+            de: `Ein sehr durchdachter Punkt${this.salutation()}! Ein weiterer starker Satzbaustein für deine Meinung ist **"From my perspective..."** (= *Aus meiner Sicht...*) oder **"That sounds reasonable"** (= *Das klingt vernünftig*).`,
             suggestions: [
-              'I think it will become even more important in the future.',
-              'Many things will change, so staying flexible is key.',
-              'Let us discuss another interesting everyday topic!'
+              'From my perspective, speaking without pressure works best.',
+              'That sounds reasonable, let us practice more phrases!',
+              'How do you say "Meiner Meinung nach" naturally?'
             ]
           }
         ];
-        return {
-          id: 'discuss_opinion_' + this.state.turnCount,
-          ...opinionReplies[(this.state.turnCount - 1) % opinionReplies.length]
-        };
+        const unusedOp = opinionReplies.filter((o) => !this.state.usedResponseKeys.has(o.id));
+        if (unusedOp.length > 0) {
+          this.state.usedResponseKeys.add(unusedOp[0].id);
+          return unusedOp[0];
+        }
       }
 
       if (scenarioId === 'beginner' || scenarioId === 'free') {
-        const discussionFallbacks = [
+        const coachingPool = [
           {
-            en: `That is a great point${this.salutation()}! I really enjoy talking and discussing with you like real conversation partners. What is your opinion on this: Is it better to learn a language through grammar rules or by speaking freely every day?`,
-            de: `Das ist ein super Punkt${this.salutation()}! Es macht richtig Spaß, sich mit dir wie echte Gesprächspartner zu unterhalten und zu diskutieren. Was ist deine Meinung dazu: Lernt man eine Sprache besser durch Grammatikregeln oder durch tägliches freies Sprechen?`,
+            id: 'beg_coach_1',
+            en: `Good point${this.salutation()}! Helpful everyday expression: "To be honest..." [tu bih ON-ist] (= Ehrlich gesagt...). It gives you a second to think while speaking naturally.`,
+            de: `Guter Punkt${this.salutation()}! Nützlicher Gesprächs-Einstieg: **"To be honest..."** \`[tu bih ON-ist]\` (= *Ehrlich gesagt...*). Damit gewinnst du beim Sprechen elegant eine Sekunde zum Nachdenken.`,
             suggestions: [
-              'I think speaking freely every day is much better!',
-              'Both are important, but speaking builds real confidence.',
-              'I learn best when we talk and discuss together like now.'
+              'To be honest, I just want to practice simple sentences.',
+              'Give me another everyday sentence starter!',
+              'Tell me a common German-English False Friend!'
             ]
           },
           {
-            en: `Interesting thought${this.salutation()}! Let's keep our conversation flowing: What is something new you learned or experienced recently that you found really interesting?`,
-            de: `Interessanter Gedanke${this.salutation()}! Lass uns direkt weiterplaudern: Was hast du in letzter Zeit Neues gelernt oder erlebt, das du richtig spannend fandest?`,
+            id: 'beg_coach_2',
+            en: `Nice${this.salutation()}! Quick False-Friend tip: "Actually" means tatsächlich / eigentlich — NOT aktuell! When you mean "aktuell / im Moment", always say "currently" or "right now".`,
+            de: `Stark${this.salutation()}! Kurzer **False-Friend-Tipp**: **"Actually"** heißt *eigentlich / tatsächlich* — NICHT *aktuell*! Wenn du *„aktuell / gerade“* meinst, sag immer **"currently"** oder **"right now"**.`,
             suggestions: [
-              'I am learning new programming skills and improving my English.',
-              'I discovered how fun it is to practice English in a real dialogue.',
-              'Ask me another discussion question!'
+              'Currently, I am working on a small project.',
+              'Right now, I am reading this on my phone.',
+              'What is another common False Friend?'
             ]
           },
           {
-            en: `You are expressing yourself really well${this.salutation()}! Let's discuss another everyday question: What motivates you most when you work on a project or learn something new?`,
-            de: `Du drückst dich richtig gut aus${this.salutation()}! Lass uns über eine weitere Alltagsfrage diskutieren: Was motiviert dich am meisten, wenn du an einem Projekt arbeitest oder etwas Neues lernst?`,
+            id: 'beg_coach_3',
+            en: `I hear you${this.salutation()}! Useful idiom for your day: "Take a break" [teyk ö breyk] (= Eine Pause machen). Remember: in English we say "take a break" — we don't say "make a break".`,
+            de: `Verstehe ich gut${this.salutation()}! Nützliche Redewendung: **"Take a break"** \`[teyk ö breyk]\` (= *Eine Pause machen*). Wichtig: Im Englischen nutzt man immer **take** (*nicht „make a break“*).`,
             suggestions: [
-              'Seeing my own progress step by step motivates me the most.',
-              'I love solving practical problems and building useful things.',
-              'Having a good conversation partner makes learning much easier!'
+              'After work, I need to take a break.',
+              'Good tip! Give me one more expression for work.',
+              'Let us write another short sentence together.'
+            ]
+          },
+          {
+            id: 'beg_coach_4',
+            en: `That makes a lot of sense${this.salutation()}! Handy polite phrase: "Could you repeat that, please?" (= Könntest du das bitte wiederholen?) or "In other words..." (= Mit anderen Worten...).`,
+            de: `Das ergibt total Sinn${this.salutation()}! Höflicher Helfer für jedes Gespräch: **"Could you repeat that, please?"** (= *Könntest du das bitte wiederholen?*) oder **"In other words..."** (= *Mit anderen Worten...*).`,
+            suggestions: [
+              'In other words, clear English beats complex grammar.',
+              'Could you give me an example sentence with "get"?',
+              'Let us practice an IT bug report sentence.'
+            ]
+          },
+          {
+            id: 'beg_coach_5',
+            en: `Solid phrasing${this.salutation()}! Mini grammar boost: We say "go home" and "at home" — NEVER "go to home"! Notice there is no "to" before "home".`,
+            de: `Sauber formuliert${this.salutation()}! Kleiner Grammatik-Boost: Auf Englisch heißt es einfach **"go home"** und **"at home"** — NIEMALS *„go to home“* (kein *to* vor *home*!).`,
+            suggestions: [
+              'Now I am going home by train.',
+              'At home, I like to relax and drink tea.',
+              'Teach me another short grammar shortcut!'
+            ]
+          },
+          {
+            id: 'beg_coach_6',
+            en: `Great flow${this.salutation()}! Useful phrase for problem-solving or IT: "I ran into a problem" [ai rän in-tu ö PROB-löm] (= Ich bin auf ein Problem gestoßen) or "It works as expected" (= Es funktioniert wie erwartet).`,
+            de: `Guter Schreibfluss${this.salutation()}! Praktisch für Alltag & IT: **"I ran into a problem"** \`[ai rän in-tu ö PROB-löm]\` (= *Ich bin auf ein Problem gestoßen*) oder **"It works as expected"** (= *Es läuft wie erwartet*).`,
+            suggestions: [
+              'Yesterday I ran into a database problem, but I fixed it.',
+              'Good to know! Give me an everyday reaction phrase.',
+              'Let us talk about something completely different.'
+            ]
+          },
+          {
+            id: 'beg_coach_7',
+            en: `Well said${this.salutation()}! Another easy upgrade for your English: Instead of "wait on", say "wait for" (e.g., "I am waiting for the train").`,
+            de: `Gut gesagt${this.salutation()}! Noch ein schnelles Upgrade für dein Englisch: Statt *„wait on“* sagt man **"wait for"** (z. B. *"I am waiting for the train"* = Ich warte auf den Zug).`,
+            suggestions: [
+              'I am waiting for my train right now.',
+              'How do you say "auf dem Internet" right in English?',
+              'Give me another short example sentence!'
+            ]
+          },
+          {
+            id: 'beg_coach_8',
+            en: `Keep it up${this.salutation()}! Natural way to wrap up or switch: "By the way..." (= Übrigens...) or "Fair enough!" [fähr i-NAF] (= Fairer Punkt / Alles klar!). Just write whatever is on your mind next.`,
+            de: `Weiter so${this.salutation()}! Natürliche Ausdrücke zum Weiterreden: **"By the way..."** (= *Übrigens...*) oder **"Fair enough!"** \`[fähr i-NAF]\` (= *Fairer Punkt / Einverstanden!*). Schreib mir einfach, was dir als Nächstes durch den Kopf geht.`,
+            suggestions: [
+              'By the way, how do I say "Das macht nichts" in English?',
+              'Fair enough! Let us try a software topic.',
+              'Check my next sentence for mistakes!'
             ]
           }
         ];
-        return {
-          id: 'beginner_open_fallback_' + this.state.turnCount,
-          ...discussionFallbacks[(this.state.turnCount - 1) % discussionFallbacks.length]
-        };
+
+        let unusedPool = coachingPool.filter((c) => !this.state.usedResponseKeys.has(c.id) && c.id !== this.state.lastPartnerReplyId);
+        if (unusedPool.length === 0) {
+          coachingPool.forEach((c) => this.state.usedResponseKeys.delete(c.id));
+          unusedPool = coachingPool.filter((c) => c.id !== this.state.lastPartnerReplyId);
+        }
+        const chosenCoach = unusedPool[0] || coachingPool[0];
+        this.state.usedResponseKeys.add(chosenCoach.id);
+        return chosenCoach;
       }
 
       if (scenarioId === 'standup') {
@@ -8583,15 +8784,18 @@ ${cleanTip}`,
       };
     }
 
-    // WICHTIG: Sofortiger Korrektur-Vorschlag mit Lautschrift & Erklärung direkt in der Antwort des Gesprächspartners
-    const alreadyCoachesError = partnerReply && (partnerReply.isDirectCoaching || /^(intent_improve_speaking_with_correction|intent_clarify_speaking_was|intent_clarify_and_coach)/.test(partnerReply.id || ''));
-    if (analysis && analysis.hasError && !alreadyCoachesError) {
+    // WICHTIG: Sofortiger Korrektur-Vorschlag mit Lautschrift & aktiver Verstärkung in der Partner-Antwort
+    const alreadyCoachesError = partnerReply && (partnerReply.isDirectCoaching || partnerReply.isNameUpdate || partnerReply.isNameInquiry || partnerReply.isGuestIntro || partnerReply.isTranslation || partnerReply.needsLiveTranslation || /^(intent_improve_speaking_with_correction|intent_clarify_speaking_was|intent_clarify_and_coach|intent_less_questions_more_teaching)/.test(partnerReply.id || ''));
+    if (analysis && analysis.hasError && !analysis.isGerman && !alreadyCoachesError) {
       const cleanCorrected = (analysis.correctedText || '').replace(/<[^>]+>/g, '').trim();
-      const corrPhon = analysis.phoneticText || ((typeof PronunciationCoach !== 'undefined') ? PronunciationCoach.toPhonetic(cleanCorrected) : '');
 
-      // Verhindere doppelte Korrektur-Berichte im Chat-Bubble, da SentenceDoctor-Card bereits gerendert wird (v41/v42)
       if (!partnerReply.practiceSentence) {
         partnerReply.practiceSentence = cleanCorrected;
+      }
+
+      if (cleanCorrected && partnerReply.en && !partnerReply.en.toLowerCase().includes(cleanCorrected.toLowerCase()) && !/^quick\s+tip:/i.test(partnerReply.en)) {
+        partnerReply.en = `Quick tip: In natural English, we say: "${cleanCorrected}". ${partnerReply.en}`;
+        partnerReply.de = `💡 **Korrektur-Tipp:** Auf natürlichem Englisch sagst du am besten: **„${cleanCorrected}“**.\n\n${partnerReply.de || ''}`;
       }
 
       // Bei kurzen Korrekturen (<= 75 Zeichen) den korrigierten Satz als ersten Übungs-Chip voranstellen;

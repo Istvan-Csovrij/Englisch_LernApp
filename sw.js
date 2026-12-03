@@ -1,5 +1,5 @@
-// Service Worker: Offline-Support für Englisch-LernApp (v44 - Firebase Hosting Auto-Init & Zero Hardcoded Keys)
-const CACHE_NAME = 'english-master-cache-v44';
+// Service Worker: Offline-Support für Englisch-LernApp (v45 - Anti-Loop Active Coaching & Expanded Grammar Corrections)
+const CACHE_NAME = 'english-master-cache-v45';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
