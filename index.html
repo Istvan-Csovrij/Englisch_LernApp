@@ -22,7 +22,7 @@
 
   <meta name="apple-mobile-web-app-title" content="English Master">
 
-  <link rel="stylesheet" href="style.css?v=20261203_v45">
+  <link rel="stylesheet" href="style.css?v=20261203_v46">
 
   <script>
 
@@ -951,9 +951,9 @@
 
       <!-- Chat Input Area -->
 
-      <div class="dialog-input-area">
+      <div class="dialog-input-area" id="dialogInputArea">
 
-        <button class="dialog-mic-btn" id="btnDialogMic" title="Spracheingabe starten / stoppen">
+        <button type="button" class="dialog-mic-btn" id="btnDialogMic" title="Spracheingabe starten / stoppen">
 
           🎙️
 
@@ -963,24 +963,33 @@
           🇬🇧 EN
         </button>
 
-        <input 
+        <textarea
 
-          type="text" 
+          id="dialogTextInput"
 
-          id="dialogTextInput" 
+          class="dialog-text-input"
 
-          class="dialog-text-input" 
+          rows="1"
 
           placeholder="Schreibe auf Englisch oder Deutsch..."
 
           autocomplete="off"
 
-        />
+          autocorrect="on"
 
-        <button class="dialog-send-btn" id="btnDialogSend" title="Nachricht senden">
+          autocapitalize="sentences"
 
-          ➤
+          enterkeyhint="send"
 
+        ></textarea>
+
+        <button type="button" class="dialog-kb-close-btn" id="btnDismissMobileKeyboard" title="Tastatur schließen" aria-label="Tastatur schließen">
+          ⌄ Fertig
+        </button>
+
+        <button type="button" class="dialog-send-btn" id="btnDialogSend" title="Nachricht senden">
+          <span class="send-btn-label">Senden</span>
+          <span class="send-btn-icon">➤</span>
         </button>
 
       </div>
@@ -1331,11 +1340,11 @@
 
   <!-- Scripts -->
 
-  <script src="data.js?v=20261203_v45"></script>
+  <script src="data.js?v=20261203_v46"></script>
 
-  <script src="app.js?v=20261203_v45"></script>
+  <script src="app.js?v=20261203_v46"></script>
 
-  <script type="module" src="firebase-sync.js?v=20261203_v45"></script>
+  <script type="module" src="firebase-sync.js?v=20261203_v46"></script>
 
 </body>
 

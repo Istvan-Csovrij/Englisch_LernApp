@@ -1,5 +1,5 @@
-// Service Worker: Offline-Support für Englisch-LernApp (v45 - Anti-Loop Active Coaching & Expanded Grammar Corrections)
-const CACHE_NAME = 'english-master-cache-v45';
+// Service Worker: Offline-Support für Englisch-LernApp (v46 - Mobile Keyboard Dock, Wider Input & Natural Voice)
+const CACHE_NAME = 'english-master-cache-v46';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

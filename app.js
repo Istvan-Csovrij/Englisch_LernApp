@@ -96,20 +96,20 @@ function initApp() {
     soft: {
       id: 'soft',
       name: '🌸 Natürlich, Lebendig & Menschlich',
-      label: 'Natürlich (0.94x)',
-      desc: 'Natürliches Konversationstempo (0.94x), geschmeidige Aussprache & adaptive Gender-Tonhöhe',
-      rate: 0.94,
-      pitch: 1.05,
-      volume: 0.95
+      label: 'Natürlich (0.95x)',
+      desc: 'Warmes, flüssiges Konversationstempo (0.95x) ohne künstliche Tonhöhenverzerrung',
+      rate: 0.95,
+      pitch: 1.0,
+      volume: 0.96
     },
     clear: {
       id: 'clear',
       name: '💼 Klar & Dynamisch',
-      label: 'Klar (0.98x)',
-      desc: 'Flottes, professionelles Sprechtempo (0.98x) für IT- & Businesstalk',
-      rate: 0.98,
-      pitch: 1.02,
-      volume: 0.95
+      label: 'Klar (1.0x)',
+      desc: 'Flottes, professionelles Sprechtempo (1.0x) für IT- & Businesstalk',
+      rate: 1.0,
+      pitch: 1.0,
+      volume: 0.96
     },
     slow: {
       id: 'slow',
@@ -117,8 +117,8 @@ function initApp() {
       label: 'Ruhig (0.84x)',
       desc: 'Entspanntes Lerntempo (0.84x) für detailgenaues Hinhören',
       rate: 0.84,
-      pitch: 1.04,
-      volume: 0.90
+      pitch: 1.0,
+      volume: 0.94
     }
   };
 
@@ -437,41 +437,66 @@ function initApp() {
     }
   }
 
+  function isNaturalHighQualityVoice(v) {
+    if (!v) return true; // System-Standardstimme (z.B. iOS Standard) nicht künstlich verzerren
+    const combined = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
+    if (/(desktop|espeak)/i.test(combined)) return false;
+    return /(natural|neural|online|premium|enhanced|siri|google|network|samantha|ava|zoe|allison|nicky|aaron|evan|arthur|martha|serena|daniel|moira|tessa|karen|jamie|andrew|brian|jenny|aria|guy)/i.test(combined);
+  }
+
   function scoreVoice(v, preferMale = false) {
     const name = (v.name || '').toLowerCase();
     const uri = (v.voiceURI || '').toLowerCase();
+    const combined = `${name} ${uri}`;
     const lang = (v.lang || '').toLowerCase().replace('_', '-');
     let score = 0;
 
     // Nur englische Stimmen
     if (!lang.startsWith('en') && !name.includes('english')) return -2000;
 
-    // 1. Online / Neural / Natural / Premium Stimmen (extrem menschlich, sanft und weich)
-    if (name.includes('natural') || uri.includes('natural')) score += 800;
-    if (name.includes('neural') || uri.includes('neural')) score += 750;
-    if (name.includes('online') || uri.includes('online')) score += 650;
-    if (name.includes('premium') || uri.includes('premium')) score += 600;
-    if (name.includes('enhanced') || uri.includes('enhanced')) score += 550;
+    // 0. Apple Novelty / Roboter-Effektstimmen konsequent aussortieren
+    if (/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|fred|espeak)\b/i.test(name)) {
+      score -= 1800;
+    }
+    if (combined.includes('compact')) score -= 350;
+
+    // 1. Siri / Neural / Natural / Premium / Enhanced Stimmen (extrem menschlich, warm & weich)
+    if (combined.includes('siri')) score += 850;
+    if (combined.includes('natural')) score += 820;
+    if (combined.includes('neural')) score += 780;
+    if (combined.includes('premium')) score += 720;
+    if (combined.includes('enhanced')) score += 650;
+    if (combined.includes('online')) score += 620;
 
     // 2. Google High Quality & Network Stimmen (auf Android/Chrome ultra weich)
-    if (name.includes('google us english') || name.includes('google uk english')) score += 420;
-    if (uri.includes('network') || name.includes('network')) score += 450;
-    if (name.includes('google')) score += 200;
+    if (name.includes('google us english') || name.includes('google uk english')) score += 440;
+    if (combined.includes('network')) score += 460;
+    if (name.includes('google')) score += 220;
 
-    // 3. Sympathische weibliche vs männliche Stimmen nach Szenario
+    // 3. Sympathische weibliche vs männliche Stimmen (inkl. iOS-Stimmen) nach Szenario
     if (preferMale) {
-      if (name.includes('guy') || name.includes('male') || name.includes('christopher') || name.includes('eric') || name.includes('ryan') || name.includes('daniel') || name.includes('oliver') || name.includes('george') || name.includes('tom')) score += 450;
-      if (name.includes('david')) score += 350;
-      if (name.includes('female') || name.includes('jenny') || name.includes('aria') || name.includes('samantha') || name.includes('zira') || name.includes('hazel')) score -= 500;
+      if (name.includes('guy')) score += 450;
+      if (name.includes('aaron') || name.includes('andrew')) score += 440;
+      if (name.includes('evan') || name.includes('brian')) score += 430;
+      if (name.includes('arthur') || name.includes('daniel')) score += 420;
+      if (name.includes('jamie') || name.includes('christopher') || name.includes('ryan')) score += 410;
+      if (name.includes('oliver') || name.includes('tom') || name.includes('eric') || name.includes('george') || name.includes('male')) score += 380;
+      if (name.includes('david')) score += 280;
+      if (name.includes('female') || name.includes('jenny') || name.includes('aria') || name.includes('samantha') || name.includes('ava') || name.includes('zoe') || name.includes('zira') || name.includes('hazel')) score -= 500;
     } else {
       // Weibliche Stimmen (Nova & Standard)
       if (name.includes('jenny')) score += 450;
-      if (name.includes('aria')) score += 420;
-      if (name.includes('samantha')) score += 380;
-      if (name.includes('ava') || name.includes('zoe') || name.includes('stephanie')) score += 360;
+      if (name.includes('ava') || name.includes('samantha')) score += 440;
+      if (name.includes('aria')) score += 430;
+      if (name.includes('zoe')) score += 420;
+      if (name.includes('allison')) score += 410;
+      if (name.includes('nicky')) score += 400;
+      if (name.includes('martha') || name.includes('serena')) score += 390;
+      if (name.includes('stephanie')) score += 370;
+      if (name.includes('moira') || name.includes('tessa')) score += 350;
       if (name.includes('female') || name.includes('karen') || name.includes('victoria') || name.includes('susan')) score += 320;
-      if (name.includes('zira')) score += 280;
-      if (name.includes('guy') || name.includes('male') || name.includes('david') || name.includes('christopher')) score -= 500;
+      if (name.includes('zira')) score += 240;
+      if (name.includes('guy') || name.includes('male') || name.includes('david') || name.includes('christopher') || name.includes('aaron') || name.includes('evan')) score -= 500;
     }
 
     // 4. US / UK Dialekt-Bonus
@@ -479,10 +504,9 @@ function initApp() {
     if (lang === 'en-gb') score += 25;
 
     // 5. Harte, mechanische Roboter-Desktop-Stimmen mäßig gewichten, aber desktop-spezifisch nutzbar halten
-    if (name.includes('desktop') || uri.includes('desktop')) score -= 150;
+    if (name.includes('desktop') || uri.includes('desktop')) score -= 180;
     if (name.includes('mark')) score -= 300;
     if (name.includes('hazel')) score -= 300;
-    if (name.includes('espeak')) score -= 1000;
 
     return score;
   }
@@ -515,10 +539,11 @@ function initApp() {
     }
   }
 
-  // Bereinigt den Text vor der Sprachausgabe: Entfernt Lautschrift-Klammern [...], Smileys, Emojis, Markdown & Sonderzeichen
+  // Bereinigt den Text vor der Sprachausgabe: Entfernt deutsche Erklärungen (= ...), Lautschrift [...], Emojis & Formatierung
   function cleanTextForSpeech(raw) {
     if (!raw) return '';
     let clean = raw
+      .replace(/\(\s*=\s*[^)]*\)/g, ' ')
       .replace(/\[[^\]]*\]/g, ' ')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/\*([^*]+)\*/g, '$1')
@@ -531,8 +556,12 @@ function initApp() {
     }
     return clean
       .replace(/[\u2600-\u27BF\uFE00-\uFE0F]/g, '')
-      .replace(/[👉👈👆👇🟢🔴🩺💡🎉⭐✔❌➔➜➤▶◀▲▼•–—]/g, ' ')
+      .replace(/[–—]/g, ', ')
+      .replace(/[👉👈👆👇🟢🔴🩺💡🎉⭐✔❌➔➜➤▶◀▲▼•]/g, ' ')
       .replace(/[\(\)\[\]\{\}]/g, ' ')
+      .replace(/\s+([,.;!?])/g, '$1')
+      .replace(/,\s*,+/g, ', ')
+      .replace(/\.{2,}/g, '.')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -558,10 +587,15 @@ function initApp() {
 
   let speechChunkQueue = [];
   let isCancelledSpeech = false;
+  let speechPauseTimer = null;
 
   function stopSpeaking() {
     isCancelledSpeech = true;
     speechChunkQueue = [];
+    if (speechPauseTimer) {
+      clearTimeout(speechPauseTimer);
+      speechPauseTimer = null;
+    }
     try {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -572,7 +606,7 @@ function initApp() {
   }
 
   function isSpeakingNow() {
-    return !!(window.speechSynthesis && (window.speechSynthesis.speaking || speechChunkQueue.length > 0));
+    return !!(speechPauseTimer || (window.speechSynthesis && (window.speechSynthesis.speaking || speechChunkQueue.length > 0)));
   }
 
   function toggleSpeakEnglish(text, triggerBtn = null, customRate = null, onEndCallback = null) {
@@ -597,14 +631,14 @@ function initApp() {
 
   function splitTextIntoSpeechChunks(cleanText) {
     if (!cleanText) return [];
-    if (cleanText.length <= 160) return [cleanText];
+    if (cleanText.length <= 240) return [cleanText];
     const rawParts = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
     const chunks = [];
     let current = '';
     for (const part of rawParts) {
       const trimmed = part.trim();
       if (!trimmed) continue;
-      if ((current + ' ' + trimmed).trim().length <= 170) {
+      if ((current + ' ' + trimmed).trim().length <= 250) {
         current = (current ? current + ' ' : '') + trimmed;
       } else {
         if (current) chunks.push(current);
@@ -623,13 +657,17 @@ function initApp() {
     try {
       isCancelledSpeech = true;
       speechChunkQueue = [];
+      if (speechPauseTimer) {
+        clearTimeout(speechPauseTimer);
+        speechPauseTimer = null;
+      }
       if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
       }
       setAvatarSpeaking(false);
       resetSpeakingBtn();
 
-      // WICHTIG: Text vollständig von Emojis, Smileys und Formatierungen befreien!
+      // WICHTIG: Text vollständig von Emojis, Smileys, deutschen (= ...) Einschüben und Formatierungen befreien!
       const speechText = cleanTextForSpeech(text);
       if (!speechText) return;
 
@@ -640,27 +678,27 @@ function initApp() {
       const meta = getCurrentPartnerMeta();
       const preferMale = meta.isMale;
       const voice = getBestEnglishVoice(preferMale);
+      const isNaturalVoice = isNaturalHighQualityVoice(voice);
 
       let targetRate = (typeof customRate === 'number' && customRate > 0) ? customRate : profile.rate;
       let targetPitch = profile.pitch;
       const isCustomSlow = (typeof customRate === 'number' && customRate > 0 && customRate < 0.88);
 
-      if (preferMale) {
-        targetPitch = 0.92;
-        if (!isCustomSlow) targetRate = Math.max(targetRate, 0.95);
+      if (isNaturalVoice) {
+        // Natürliche / iOS Siri / Enhanced / Google Stimmen niemals stark pitchen, sonst klingen sie metallisch!
+        targetPitch = preferMale ? 0.98 : 1.01;
+        if (!isCustomSlow) targetRate = profile.rate;
       } else {
-        targetPitch = 1.16;
-        if (!isCustomSlow) targetRate = Math.max(targetRate, 0.93);
-      }
-
-      if (voice) {
-        const vName = (voice.name || '').toLowerCase();
-        if (vName.includes('david')) {
-          targetPitch = 0.91;
-          if (!isCustomSlow) targetRate = 0.95;
-        } else if (vName.includes('zira')) {
-          targetPitch = 1.18;
-          if (!isCustomSlow) targetRate = 0.94;
+        targetPitch = preferMale ? 0.95 : 1.06;
+        if (voice) {
+          const vName = (voice.name || '').toLowerCase();
+          if (vName.includes('david')) {
+            targetPitch = 0.94;
+            if (!isCustomSlow) targetRate = Math.max(targetRate, 0.96);
+          } else if (vName.includes('zira')) {
+            targetPitch = 1.08;
+            if (!isCustomSlow) targetRate = Math.max(targetRate, 0.95);
+          }
         }
       }
 
@@ -707,12 +745,15 @@ function initApp() {
         if (voice) utterance.voice = voice;
         utterance.rate = targetRate;
         utterance.pitch = targetPitch;
-        utterance.volume = profile.volume || 0.95;
+        utterance.volume = profile.volume || 0.96;
 
         utterance.onend = () => {
           if (isCancelledSpeech) return;
           if (speechChunkQueue.length > 0) {
-            speakNextChunk();
+            speechPauseTimer = setTimeout(() => {
+              speechPauseTimer = null;
+              speakNextChunk();
+            }, 130);
           } else {
             setAvatarSpeaking(false);
             resetSpeakingBtn();
@@ -725,6 +766,10 @@ function initApp() {
 
         utterance.onerror = (e) => {
           if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+          if (speechPauseTimer) {
+            clearTimeout(speechPauseTimer);
+            speechPauseTimer = null;
+          }
           setAvatarSpeaking(false);
           resetSpeakingBtn();
           speechChunkQueue = [];
@@ -1389,8 +1434,13 @@ function initApp() {
 
   // --- VIEW SWITCHING ---
   function switchView(viewName) {
-    if (currentView === 'dialog' && viewName !== 'dialog' && isSpeakingNow()) {
-      stopSpeaking();
+    if (currentView === 'dialog' && viewName !== 'dialog') {
+      if (isSpeakingNow()) {
+        stopSpeaking();
+      }
+      if (typeof undockMobileKeyboard === 'function') {
+        undockMobileKeyboard();
+      }
     }
     currentView = viewName;
     document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
@@ -7976,7 +8026,7 @@ ${cleanTip}`,
             Wähle hier die für dein Handy oder PC angenehmste englische Stimme aus.
           </p>
           <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.84rem; color: #a7f3d0; line-height: 1.45;">
-            💡 <strong>Tipp für Handy & PC:</strong> Auf dem Smartphone funktioniert die <strong>Standard-Stimme</strong> immer sofort. Am PC sind Stimmen mit <strong>🌟 Natürlich</strong> am weichsten!
+            💡 <strong>iPhone & PC Tipp:</strong> Auf dem iPhone klingen Stimmen wie <strong>Siri</strong>, <strong>Samantha (Erweitert)</strong>, <strong>Ava (Premium)</strong> oder <strong>Zoe</strong> am wärmsten. Kostenlos laden unter: <em>iOS-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch</em>. Am PC sind <strong>🌟 Natürlich</strong>-Stimmen ideal.
           </div>
           <div class="voice-list-container" id="voiceListContainer">
             <p style="text-align: center; color: var(--text-muted); padding: 16px;">Lade Stimmen...</p>
@@ -8053,6 +8103,138 @@ ${cleanTip}`,
     }
   }
 
+  let isMobileKeyboardDocked = false;
+  let mobileKeyboardBlurTimer = null;
+  let mobileKeyboardTimers = [];
+
+  function isMobileComposerViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function autoResizeDialogInput() {
+    const input = document.getElementById('dialogTextInput');
+    if (!input) return;
+    input.style.height = 'auto';
+    const maxH = isMobileComposerViewport() ? 132 : 110;
+    input.style.height = Math.min(input.scrollHeight, maxH) + 'px';
+    if (isMobileKeyboardDocked) {
+      positionMobileKeyboardDock();
+    }
+  }
+
+  function positionMobileKeyboardDock() {
+    if (!isMobileKeyboardDocked || !isMobileComposerViewport()) return;
+    const inputArea = document.getElementById('dialogInputArea');
+    if (!inputArea) return;
+
+    const vv = window.visualViewport;
+    const vvTop = vv ? vv.offsetTop : 0;
+    const vvHeight = vv ? vv.height : window.innerHeight;
+    const layoutH = window.innerHeight;
+    const kbHeight = Math.max(0, layoutH - vvHeight - vvTop);
+    const dockH = inputArea.offsetHeight || 124;
+
+    let targetTop;
+    if (kbHeight > 100) {
+      targetTop = Math.max(vvTop + 10, vvTop + vvHeight - dockH - 12);
+    } else {
+      // Fallback während die iOS-Tastatur einfährt oder falls visualViewport verzögert reagiert: ca. Bildschirmmitte
+      targetTop = Math.max(vvTop + 12, Math.min(vvTop + vvHeight - dockH - 12, vvTop + Math.round(vvHeight * 0.42)));
+    }
+
+    inputArea.style.top = Math.round(targetTop) + 'px';
+    inputArea.style.bottom = 'auto';
+  }
+
+  function clearMobileKeyboardTimers() {
+    if (mobileKeyboardBlurTimer) {
+      clearTimeout(mobileKeyboardBlurTimer);
+      mobileKeyboardBlurTimer = null;
+    }
+    mobileKeyboardTimers.forEach(id => clearTimeout(id));
+    mobileKeyboardTimers = [];
+  }
+
+  function dockMobileKeyboard() {
+    if (!isMobileComposerViewport()) return;
+    const inputArea = document.getElementById('dialogInputArea');
+    if (!inputArea) return;
+
+    clearMobileKeyboardTimers();
+    isMobileKeyboardDocked = true;
+    document.body.classList.add('mobile-keyboard-open');
+    inputArea.classList.add('keyboard-docked');
+
+    positionMobileKeyboardDock();
+    requestAnimationFrame(() => positionMobileKeyboardDock());
+    [80, 220, 420].forEach((delay) => {
+      mobileKeyboardTimers.push(setTimeout(() => positionMobileKeyboardDock(), delay));
+    });
+
+    const chatContainer = document.getElementById('dialogChatContainer');
+    if (chatContainer) {
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+  }
+
+  function undockMobileKeyboard() {
+    clearMobileKeyboardTimers();
+    isMobileKeyboardDocked = false;
+    document.body.classList.remove('mobile-keyboard-open');
+    const inputArea = document.getElementById('dialogInputArea');
+    if (inputArea) {
+      inputArea.classList.remove('keyboard-docked');
+      inputArea.style.top = '';
+      inputArea.style.bottom = '';
+    }
+  }
+
+  function initMobileKeyboardDock() {
+    const dialogTextInput = document.getElementById('dialogTextInput');
+    const btnDismissKb = document.getElementById('btnDismissMobileKeyboard');
+    if (!dialogTextInput) return;
+
+    dialogTextInput.addEventListener('focus', () => {
+      dockMobileKeyboard();
+    });
+
+    dialogTextInput.addEventListener('input', () => {
+      autoResizeDialogInput();
+    });
+
+    dialogTextInput.addEventListener('blur', () => {
+      mobileKeyboardBlurTimer = setTimeout(() => {
+        if (document.activeElement !== dialogTextInput) {
+          undockMobileKeyboard();
+        }
+      }, 200);
+    });
+
+    if (btnDismissKb) {
+      btnDismissKb.addEventListener('click', () => {
+        dialogTextInput.blur();
+        undockMobileKeyboard();
+      });
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        if (isMobileKeyboardDocked) positionMobileKeyboardDock();
+      });
+      window.visualViewport.addEventListener('scroll', () => {
+        if (isMobileKeyboardDocked) positionMobileKeyboardDock();
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (!isMobileComposerViewport() && isMobileKeyboardDocked) {
+        undockMobileKeyboard();
+      } else if (isMobileKeyboardDocked) {
+        positionMobileKeyboardDock();
+      }
+    });
+  }
+
   function initDialogView() {
     if (dialogInitialized) return;
     dialogInitialized = true;
@@ -8125,7 +8307,7 @@ ${cleanTip}`,
 
     if (dialogTextInput) {
       dialogTextInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           if (isRecording && activeMicTarget === 'dialogChat') {
             stopDialogRecordingAndSend();
@@ -8134,6 +8316,7 @@ ${cleanTip}`,
           }
         }
       });
+      initMobileKeyboardDock();
     }
 
     // Mikrofon-Button im Dialog
@@ -8687,6 +8870,9 @@ ${cleanTip}`,
     if (!text) return;
 
     input.value = '';
+    if (typeof autoResizeDialogInput === 'function') {
+      autoResizeDialogInput();
+    }
     const scenarioId = currentScenarioId;
 
     // 1. Absicht erkennen, Vokabeln abzufragen (Quiz-Intent in JEDEM Szenario!)
